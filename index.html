@@ -1,0 +1,2604 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DET PREP — Duolingo English Test Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #08080f;
+  --bg2: #0e0e1a;
+  --bg3: #13131f;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f0ff;
+  --text2: #9090b0;
+  --text3: #5a5a7a;
+  --accent: #7c5cfc;
+  --accent2: #3ecfff;
+  --accent3: #ff5c8a;
+  --green: #3effa0;
+  --yellow: #ffd93d;
+  --red: #ff4d6d;
+  --grad: linear-gradient(135deg, #7c5cfc 0%, #3ecfff 100%);
+  --grad2: linear-gradient(135deg, #ff5c8a 0%, #ffd93d 100%);
+  --shadow: 0 8px 40px rgba(124,92,252,0.18);
+  --r: 16px;
+  --r2: 12px;
+  --font: 'Syne', sans-serif;
+  --body: 'DM Sans', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+[data-theme="light"] {
+  --bg: #f4f4ff;
+  --bg2: #eeeeff;
+  --bg3: #e8e8fa;
+  --surface: rgba(0,0,0,0.04);
+  --surface2: rgba(0,0,0,0.07);
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --text: #0a0a1a;
+  --text2: #4a4a6a;
+  --text3: #8a8aaa;
+  --shadow: 0 8px 40px rgba(124,92,252,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.6;overflow-x:hidden}
+h1,h2,h3,h4,h5{font-family:var(--font);font-weight:700;line-height:1.2}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;outline:none;font-family:var(--body)}
+input,textarea,select{font-family:var(--body);background:var(--surface2);border:1px solid var(--border2);color:var(--text);border-radius:var(--r2);padding:12px 16px;width:100%;outline:none;transition:.2s}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,92,252,0.15)}
+::selection{background:var(--accent);color:#fff}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+/* LOADING SCREEN */
+#loading{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .5s}
+#loading.hidden{opacity:0;pointer-events:none}
+.loading-logo{font-family:var(--font);font-size:3rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.loading-bar-wrap{width:280px;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.loading-bar{height:100%;background:var(--grad);border-radius:2px;width:0%;transition:width .1s}
+.loading-text{color:var(--text2);font-size:.85rem;font-family:var(--mono)}
+
+/* NAVBAR */
+#navbar{position:fixed;top:0;left:0;right:0;z-index:900;padding:0 40px;height:68px;display:flex;align-items:center;justify-content:space-between;background:rgba(8,8,15,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:.3s}
+[data-theme="light"] #navbar{background:rgba(244,244,255,0.85)}
+.nav-logo{font-family:var(--font);font-size:1.5rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.02em}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-link{padding:8px 14px;border-radius:var(--r2);color:var(--text2);font-size:.875rem;font-weight:500;transition:.2s;cursor:pointer}
+.nav-link:hover{color:var(--text);background:var(--surface2)}
+.nav-link.active{color:var(--accent);background:rgba(124,92,252,0.1)}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.btn-nav{padding:9px 20px;border-radius:var(--r2);font-size:.875rem;font-weight:600;transition:.2s}
+.btn-nav.ghost{background:var(--surface);border:1px solid var(--border2);color:var(--text)}
+.btn-nav.ghost:hover{background:var(--surface2)}
+.btn-nav.primary{background:var(--grad);color:#fff;box-shadow:var(--shadow)}
+.btn-nav.primary:hover{opacity:.9;transform:translateY(-1px)}
+.theme-toggle{width:36px;height:36px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:15px;transition:.2s}
+.theme-toggle:hover{background:var(--surface2);color:var(--text)}
+
+/* MAIN CONTENT */
+#main{padding-top:68px}
+.page{display:none}
+.page.active{display:block}
+
+/* HERO */
+#hero{min-height:calc(100vh - 68px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;pointer-events:none}
+.hero-orb{position:absolute;border-radius:50%;filter:blur(120px);opacity:.25}
+.hero-orb-1{width:600px;height:600px;background:var(--accent);top:-200px;left:-200px}
+.hero-orb-2{width:500px;height:500px;background:var(--accent2);bottom:-100px;right:-100px}
+.hero-orb-3{width:400px;height:400px;background:var(--accent3);top:50%;left:50%;transform:translate(-50%,-50%)}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:99px;background:rgba(124,92,252,0.12);border:1px solid rgba(124,92,252,0.3);color:var(--accent);font-size:.8rem;font-weight:600;font-family:var(--mono);margin-bottom:28px;animation:fadeUp .6s ease both}
+.hero-badge i{font-size:10px}
+.hero-title{font-size:clamp(2.8rem,6vw,5.5rem);font-weight:800;line-height:1.05;margin-bottom:20px;animation:fadeUp .6s ease .1s both}
+.hero-title span{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:clamp(1rem,2vw,1.25rem);color:var(--text2);max-width:600px;margin:0 auto 40px;animation:fadeUp .6s ease .2s both}
+.hero-ctas{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;animation:fadeUp .6s ease .3s both}
+.btn-xl{padding:16px 36px;border-radius:var(--r);font-size:1rem;font-weight:700;font-family:var(--font);transition:.25s;display:inline-flex;align-items:center;gap:10px}
+.btn-xl.primary{background:var(--grad);color:#fff;box-shadow:0 12px 40px rgba(124,92,252,0.35)}
+.btn-xl.primary:hover{transform:translateY(-2px);box-shadow:0 16px 48px rgba(124,92,252,0.45)}
+.btn-xl.ghost{background:var(--surface);border:1px solid var(--border2);color:var(--text)}
+.btn-xl.ghost:hover{background:var(--surface2);transform:translateY(-2px)}
+.hero-stats{display:flex;align-items:center;gap:48px;margin-top:64px;animation:fadeUp .6s ease .4s both}
+.hero-stat{text-align:center}
+.hero-stat-num{font-family:var(--font);font-size:2rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-stat-label{font-size:.8rem;color:var(--text3);font-family:var(--mono)}
+.hero-stat-sep{width:1px;height:48px;background:var(--border)}
+
+/* SECTIONS */
+.section{padding:100px 40px;max-width:1280px;margin:0 auto}
+.section-tag{display:inline-block;padding:5px 14px;border-radius:99px;background:rgba(124,92,252,0.1);border:1px solid rgba(124,92,252,0.25);color:var(--accent);font-size:.75rem;font-family:var(--mono);font-weight:600;margin-bottom:16px;letter-spacing:.05em;text-transform:uppercase}
+.section-title{font-size:clamp(2rem,4vw,3rem);margin-bottom:16px}
+.section-sub{color:var(--text2);font-size:1.05rem;max-width:560px;margin-bottom:56px}
+
+/* CARDS */
+.glass-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px;backdrop-filter:blur(10px);transition:.3s}
+.glass-card:hover{background:var(--surface2);border-color:var(--border2);transform:translateY(-3px)}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+@media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+
+/* DASHBOARD */
+.dash-grid{display:grid;grid-template-columns:280px 1fr;gap:24px}
+@media(max-width:900px){.dash-grid{grid-template-columns:1fr}}
+.dash-sidebar{display:flex;flex-direction:column;gap:16px}
+.xp-card{background:var(--grad);border-radius:var(--r);padding:24px;color:#fff;position:relative;overflow:hidden}
+.xp-card::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.xp-label{font-size:.8rem;opacity:.8;font-family:var(--mono);margin-bottom:6px}
+.xp-num{font-family:var(--font);font-size:2.5rem;font-weight:800}
+.xp-bar-wrap{height:6px;background:rgba(255,255,255,0.2);border-radius:3px;margin-top:14px;overflow:hidden}
+.xp-bar-fill{height:100%;background:#fff;border-radius:3px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.streak-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:rgba(255,255,255,0.15);border-radius:99px;font-size:.8rem;font-weight:600;margin-top:12px}
+.stat-mini{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;display:flex;align-items:center;gap:16px}
+.stat-mini-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.stat-mini-val{font-family:var(--font);font-size:1.5rem;font-weight:700}
+.stat-mini-label{font-size:.8rem;color:var(--text2)}
+.dash-main{display:flex;flex-direction:column;gap:24px}
+.task-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.task-grid{grid-template-columns:repeat(2,1fr)}}
+.task-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;cursor:pointer;transition:.25s;position:relative;overflow:hidden}
+.task-card:hover{background:var(--surface2);border-color:var(--accent);transform:translateY(-2px)}
+.task-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--grad);opacity:0;transition:.25s}
+.task-card:hover::before{opacity:1}
+.task-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:14px}
+.task-name{font-family:var(--font);font-size:1rem;font-weight:700;margin-bottom:4px}
+.task-desc{font-size:.8rem;color:var(--text2);line-height:1.5}
+.task-meta{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.task-xp{font-size:.75rem;font-family:var(--mono);color:var(--accent);font-weight:600}
+.task-diff{font-size:.7rem;padding:2px 8px;border-radius:99px;font-weight:600}
+.diff-easy{background:rgba(62,255,160,0.1);color:var(--green)}
+.diff-med{background:rgba(255,217,61,0.1);color:var(--yellow)}
+.diff-hard{background:rgba(255,77,109,0.1);color:var(--red)}
+
+/* MOCK TEST */
+#mock-test-overlay{position:fixed;inset:0;background:var(--bg);z-index:800;display:none;flex-direction:column}
+#mock-test-overlay.active{display:flex}
+.test-header{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;border-bottom:1px solid var(--border);flex-shrink:0}
+.test-logo{font-family:var(--font);font-size:1.2rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.test-timer-wrap{display:flex;align-items:center;gap:24px}
+.test-timer{font-family:var(--mono);font-size:1.1rem;font-weight:600;padding:8px 18px;border-radius:var(--r2);background:var(--surface2);border:1px solid var(--border);transition:.3s}
+.test-timer.urgent{background:rgba(255,77,109,0.15);border-color:var(--red);color:var(--red);animation:pulse .5s infinite}
+.test-q-counter{font-size:.85rem;color:var(--text2);font-family:var(--mono)}
+.test-progress{height:3px;background:var(--surface2);position:relative}
+.test-progress-fill{height:100%;background:var(--grad);transition:width .5s}
+.test-body{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 280px;gap:0}
+@media(max-width:900px){.test-body{grid-template-columns:1fr}}
+.test-content{padding:40px;max-width:860px}
+.test-type-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:99px;background:rgba(124,92,252,0.1);border:1px solid rgba(124,92,252,0.25);color:var(--accent);font-size:.75rem;font-family:var(--mono);font-weight:600;margin-bottom:20px}
+.test-question-text{font-size:1.2rem;font-weight:600;margin-bottom:24px;line-height:1.5}
+.test-passage{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;font-size:.95rem;line-height:1.8;color:var(--text);margin-bottom:24px}
+.test-passage .blank{display:inline-block;min-width:120px;border-bottom:2px solid var(--accent);margin:0 4px;padding:0 4px;text-align:center}
+.options-grid{display:flex;flex-direction:column;gap:12px}
+.option-btn{padding:16px 20px;border-radius:var(--r2);background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:.95rem;text-align:left;transition:.2s;cursor:pointer;display:flex;align-items:center;gap:14px;font-family:var(--body)}
+.option-btn:hover{background:var(--surface2);border-color:var(--border2)}
+.option-btn.selected{background:rgba(124,92,252,0.12);border-color:var(--accent);color:var(--text)}
+.option-btn.correct{background:rgba(62,255,160,0.1);border-color:var(--green);color:var(--green)}
+.option-btn.wrong{background:rgba(255,77,109,0.1);border-color:var(--red);color:var(--red)}
+.option-label{width:28px;height:28px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;font-family:var(--mono);flex-shrink:0}
+.test-actions{margin-top:32px;display:flex;align-items:center;justify-content:space-between}
+.btn-test{padding:14px 28px;border-radius:var(--r2);font-size:.9rem;font-weight:700;font-family:var(--font);transition:.2s;display:inline-flex;align-items:center;gap:10px}
+.btn-test.primary{background:var(--grad);color:#fff}
+.btn-test.primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-test.ghost{background:var(--surface);border:1px solid var(--border2);color:var(--text)}
+.btn-test.ghost:hover{background:var(--surface2)}
+.btn-test:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* PROCTORING PANEL */
+.proctor-panel{border-left:1px solid var(--border);padding:24px;display:flex;flex-direction:column;gap:16px;background:var(--bg2)}
+@media(max-width:900px){.proctor-panel{display:none}}
+.proctor-title{font-family:var(--font);font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--text2)}
+.proctor-title i{color:var(--accent)}
+.cam-wrap{position:relative;width:100%;aspect-ratio:4/3;border-radius:var(--r2);overflow:hidden;background:#000;border:1px solid var(--border)}
+#proctor-video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.face-guide{width:55%;height:72%;border:2px solid rgba(62,255,160,0.6);border-radius:50%;position:relative}
+.face-guide::before,.face-guide::after{content:'';position:absolute;background:var(--green);border-radius:2px}
+.face-guide::before{width:20px;height:2px;top:-6px;left:50%;transform:translateX(-50%)}
+.face-guide::after{width:2px;height:20px;top:50%;left:-6px;transform:translateY(-50%)}
+.cam-status{position:absolute;bottom:8px;left:8px;right:8px;display:flex;align-items:center;gap:6px;font-size:.7rem;font-family:var(--mono);padding:5px 10px;background:rgba(0,0,0,0.7);border-radius:6px;backdrop-filter:blur(10px)}
+.cam-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.2s infinite}
+.cam-dot.warn{background:var(--yellow)}
+.cam-dot.err{background:var(--red)}
+.proctor-log{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
+.log-item{font-size:.72rem;padding:8px 12px;border-radius:8px;background:var(--surface);border-left:3px solid var(--border2);font-family:var(--mono);color:var(--text2)}
+.log-item.warn{border-color:var(--yellow);color:var(--yellow);background:rgba(255,217,61,0.06)}
+.log-item.alert{border-color:var(--red);color:var(--red);background:rgba(255,77,109,0.06)}
+.log-item.ok{border-color:var(--green);color:var(--green);background:rgba(62,255,160,0.06)}
+.monitoring-badge{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;background:rgba(62,255,160,0.06);border:1px solid rgba(62,255,160,0.2);font-size:.75rem;font-family:var(--mono);color:var(--green)}
+.q-timer-ring{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ring-svg{transform:rotate(-90deg)}
+.ring-track{fill:none;stroke:var(--surface2);stroke-width:5}
+.ring-fill{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .9s linear,stroke .3s}
+.q-timer-val{font-family:var(--font);font-size:1.4rem;font-weight:800;text-align:center}
+.q-timer-label{font-size:.7rem;font-family:var(--mono);color:var(--text3)}
+
+/* RESULTS */
+.results-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 40px;min-height:100%;text-align:center}
+.score-ring{width:200px;height:200px;position:relative;margin:0 auto 32px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring-track{fill:none;stroke:var(--surface2);stroke-width:10}
+.score-ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1)}
+.score-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-val{font-family:var(--font);font-size:3rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.score-label{font-size:.75rem;color:var(--text3);font-family:var(--mono)}
+.score-band{display:inline-flex;align-items:center;gap:10px;padding:8px 20px;border-radius:99px;background:rgba(124,92,252,0.12);border:1px solid rgba(124,92,252,0.3);color:var(--accent);font-family:var(--mono);font-weight:700;margin-bottom:24px}
+.skills-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:100%;max-width:500px;margin:0 auto 32px;text-align:left}
+.skill-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:16px}
+.skill-name{font-size:.8rem;color:var(--text2);margin-bottom:8px;font-family:var(--mono)}
+.skill-bar-wrap{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.skill-bar{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.skill-val{font-family:var(--font);font-size:1.2rem;font-weight:700;margin-top:6px}
+
+/* TOASTS */
+#toast-wrap{position:fixed;top:80px;right:24px;z-index:9998;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast{padding:14px 20px;border-radius:var(--r2);background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-size:.875rem;max-width:320px;display:flex;align-items:flex-start;gap:12px;pointer-events:all;animation:slideIn .3s ease;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.toast.removing{animation:slideOut .3s ease forwards}
+.toast-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+.toast.warn .toast-icon{color:var(--yellow)}
+.toast.alert .toast-icon{color:var(--red)}
+.toast.ok .toast-icon{color:var(--green)}
+.toast.info .toast-icon{color:var(--accent2)}
+.toast-content{flex:1}
+.toast-title{font-weight:600;font-family:var(--font);margin-bottom:2px;font-size:.875rem}
+.toast-msg{font-size:.8rem;color:var(--text2)}
+.toast-close{cursor:pointer;opacity:.5;transition:.2s;flex-shrink:0;font-size:.9rem}
+.toast-close:hover{opacity:1}
+
+/* MODALS */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:950;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:.25s;pointer-events:none}
+.modal-backdrop.active{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:40px;max-width:500px;width:100%;transform:scale(.96) translateY(10px);transition:.25s}
+.modal-backdrop.active .modal{transform:none}
+.modal-title{font-family:var(--font);font-size:1.5rem;font-weight:800;margin-bottom:8px}
+.modal-sub{color:var(--text2);font-size:.9rem;margin-bottom:28px}
+.modal-actions{display:flex;gap:12px;margin-top:28px}
+
+/* WARNING OVERLAY */
+#warning-overlay{position:fixed;inset:0;z-index:975;background:rgba(255,77,109,.15);backdrop-filter:blur(4px);border:3px solid var(--red);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+#warning-overlay.active{display:flex}
+.warn-icon{font-size:4rem;color:var(--red);animation:pulse .6s infinite}
+.warn-title{font-family:var(--font);font-size:2rem;font-weight:800;color:var(--red)}
+.warn-msg{color:var(--text);font-size:1rem;max-width:400px}
+.warn-countdown{font-family:var(--mono);font-size:3rem;font-weight:800;color:var(--red)}
+
+/* SPEAKING SIMULATOR */
+.speak-ui{display:flex;flex-direction:column;gap:20px}
+.speak-prompt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px}
+.speak-prompt-label{font-size:.75rem;font-family:var(--mono);color:var(--text3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em}
+.speak-prompt-text{font-size:1.1rem;line-height:1.6}
+.speak-chat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;min-height:300px;max-height:400px;overflow-y:auto}
+.speak-msg{max-width:80%;padding:14px 18px;border-radius:var(--r2);font-size:.9rem;line-height:1.5}
+.speak-msg.ai{background:rgba(124,92,252,0.1);border:1px solid rgba(124,92,252,0.2);color:var(--text);align-self:flex-start}
+.speak-msg.user{background:var(--grad);color:#fff;align-self:flex-end}
+.speak-timer-bar{height:4px;border-radius:2px;background:var(--surface2);overflow:hidden;margin-bottom:8px}
+.speak-timer-fill{height:100%;background:var(--grad);transition:width .1s linear}
+.speak-timer-fill.urgent{background:linear-gradient(90deg,var(--red),#ff8c69)}
+.speak-controls{display:flex;align-items:center;gap:14px}
+.mic-btn{width:56px;height:56px;border-radius:50%;background:var(--grad);color:#fff;font-size:1.2rem;display:flex;align-items:center;justify-content:center;transition:.2s;box-shadow:0 0 0 0 rgba(124,92,252,0.4)}
+.mic-btn.recording{animation:ripple 1s infinite}
+.mic-btn:hover{transform:scale(1.05)}
+.speak-input{flex:1;resize:none;height:56px;padding:16px;font-size:.9rem}
+.speak-waveform{display:flex;align-items:center;gap:3px;height:32px}
+.wave-bar{width:3px;background:var(--accent);border-radius:2px;animation:wave 1.2s ease-in-out infinite}
+
+/* LISTENING */
+.audio-player{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:16px}
+.audio-waveform{height:60px;display:flex;align-items:center;gap:2px;overflow:hidden}
+.audio-wave-bar{width:4px;background:var(--accent);border-radius:2px;opacity:.4;transition:.1s}
+.audio-wave-bar.active{opacity:1}
+.audio-progress{height:4px;background:var(--surface2);border-radius:2px;cursor:pointer;position:relative;overflow:hidden}
+.audio-progress-fill{height:100%;background:var(--grad);border-radius:2px;transition:width .1s}
+.audio-controls{display:flex;align-items:center;gap:16px}
+.audio-play-btn{width:48px;height:48px;border-radius:50%;background:var(--grad);color:#fff;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:.2s}
+.audio-play-btn:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(124,92,252,.4)}
+.audio-time{font-family:var(--mono);font-size:.85rem;color:var(--text2)}
+
+/* ANALYTICS */
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px}
+.chart-title{font-family:var(--font);font-size:1.1rem;font-weight:700;margin-bottom:20px}
+
+/* PRICING */
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:960px;margin:0 auto}
+@media(max-width:900px){.price-grid{grid-template-columns:1fr}}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:36px;position:relative;transition:.3s}
+.price-card.popular{background:linear-gradient(145deg,rgba(124,92,252,.12),rgba(62,207,255,.08));border-color:rgba(124,92,252,.4);transform:scale(1.03)}
+.price-card:hover{transform:translateY(-4px);border-color:var(--border2)}
+.price-card.popular:hover{transform:scale(1.03) translateY(-4px)}
+.popular-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;font-size:.75rem;font-weight:700;font-family:var(--mono);padding:5px 16px;border-radius:99px}
+.price-name{font-family:var(--font);font-size:1.1rem;font-weight:700;margin-bottom:6px}
+.price-num{font-family:var(--font);font-size:3rem;font-weight:800;margin:16px 0 4px;line-height:1}
+.price-num span{font-size:1rem;font-weight:400;color:var(--text2)}
+.price-desc{font-size:.85rem;color:var(--text2);margin-bottom:24px}
+.price-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:32px}
+.price-features li{display:flex;align-items:center;gap:10px;font-size:.875rem}
+.price-features li i{color:var(--green);font-size:.8rem}
+.price-features li.no i{color:var(--text3)}
+.price-features li.no{color:var(--text3)}
+.btn-price{width:100%;padding:14px;border-radius:var(--r2);font-size:.9rem;font-weight:700;font-family:var(--font);transition:.2s}
+.btn-price.primary{background:var(--grad);color:#fff}
+.btn-price.ghost{background:var(--surface2);border:1px solid var(--border2);color:var(--text)}
+.btn-price:hover{opacity:.9;transform:translateY(-1px)}
+
+/* TESTIMONIALS */
+.testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+@media(max-width:900px){.testimonials-grid{grid-template-columns:1fr}}
+.testi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px}
+.testi-stars{color:var(--yellow);font-size:.9rem;margin-bottom:16px}
+.testi-quote{font-size:.9rem;line-height:1.7;color:var(--text);margin-bottom:20px;font-style:italic}
+.testi-author{display:flex;align-items:center;gap:12px}
+.testi-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;font-size:.9rem;color:#fff}
+.testi-name{font-weight:600;font-size:.9rem}
+.testi-score{font-size:.75rem;color:var(--text2);font-family:var(--mono)}
+
+/* FAQ */
+.faq-list{display:flex;flex-direction:column;gap:8px;max-width:800px}
+.faq-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2)}
+.faq-q{padding:20px 24px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;transition:.2s;font-size:.95rem}
+.faq-q:hover{background:var(--surface2)}
+.faq-q i{transition:.3s;color:var(--text2)}
+.faq-item.open .faq-q i{transform:rotate(180deg);color:var(--accent)}
+.faq-a{padding:0 24px 20px;color:var(--text2);font-size:.875rem;line-height:1.7;display:none}
+.faq-item.open .faq-a{display:block}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:64px 40px 32px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;max-width:1280px;margin:0 auto 48px}
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr}}
+.footer-brand{display:flex;flex-direction:column;gap:12px}
+.footer-logo{font-family:var(--font);font-size:1.8rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.footer-desc{color:var(--text2);font-size:.85rem;line-height:1.7;max-width:280px}
+.footer-social{display:flex;gap:10px;margin-top:4px}
+.social-btn{width:36px;height:36px;border-radius:10px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:.85rem;transition:.2s}
+.social-btn:hover{background:var(--surface2);color:var(--accent);border-color:var(--accent)}
+.footer-col h4{font-family:var(--font);font-size:.9rem;font-weight:700;margin-bottom:16px;color:var(--text)}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.footer-col li a{color:var(--text2);font-size:.85rem;transition:.2s}
+.footer-col li a:hover{color:var(--text)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;align-items:center;justify-content:space-between;max-width:1280px;margin:0 auto}
+.footer-copy{font-size:.8rem;color:var(--text3)}
+
+/* STUDY PLANNER */
+.planner-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:900px){.planner-grid{grid-template-columns:1fr}}
+.calendar-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.cal-month{font-family:var(--font);font-weight:700}
+.cal-nav{width:32px;height:32px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:.85rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.cal-nav:hover{background:var(--surface2);border-color:var(--border2)}
+.cal-days-header{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-bottom:8px}
+.cal-day-name{font-size:.72rem;color:var(--text3);font-family:var(--mono);padding:4px}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:.8rem;cursor:pointer;transition:.2s}
+.cal-day:hover{background:var(--surface2)}
+.cal-day.today{background:rgba(124,92,252,0.15);color:var(--accent);font-weight:700}
+.cal-day.has-task{position:relative}
+.cal-day.has-task::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.cal-day.other{color:var(--text3)}
+
+/* TABS */
+.tabs{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:28px;width:fit-content}
+.tab-btn{padding:8px 18px;border-radius:8px;font-size:.875rem;font-weight:600;color:var(--text2);transition:.2s;cursor:pointer;font-family:var(--font)}
+.tab-btn.active{background:var(--bg);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* FILL-IN-BLANK */
+.blank-input{display:inline-block;width:140px;border:none;border-bottom:2px solid var(--accent);background:transparent;color:var(--text);font-size:.95rem;padding:2px 8px;outline:none;font-family:var(--body);margin:0 4px;vertical-align:middle}
+.blank-input:focus{border-color:var(--accent2)}
+.blank-input.correct-inp{border-color:var(--green);color:var(--green)}
+.blank-input.wrong-inp{border-color:var(--red);color:var(--red)}
+
+/* TYPING ANIMATION */
+.typing-text{overflow:hidden;white-space:nowrap;border-right:3px solid var(--accent);animation:typing 3s steps(40,end),blink-cursor .7s step-end infinite}
+
+/* PHOTO SECTION */
+.photo-prompt-img{width:100%;max-height:280px;object-fit:cover;border-radius:var(--r);background:linear-gradient(135deg,var(--bg3),var(--bg2));display:flex;align-items:center;justify-content:center;font-size:4rem;overflow:hidden;margin-bottom:16px}
+.write-area{width:100%;min-height:160px;resize:vertical;font-size:.95rem;line-height:1.7}
+
+/* RESOURCES */
+.resource-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:900px){.resource-grid{grid-template-columns:1fr}}
+.resource-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;cursor:pointer;transition:.25s}
+.resource-card:hover{background:var(--surface2);transform:translateY(-2px)}
+.resource-icon{font-size:1.8rem;margin-bottom:14px}
+.resource-name{font-family:var(--font);font-size:1rem;font-weight:700;margin-bottom:6px}
+.resource-desc{font-size:.82rem;color:var(--text2);line-height:1.5}
+.resource-tag{display:inline-block;margin-top:12px;padding:3px 10px;border-radius:99px;font-size:.72rem;font-family:var(--mono);font-weight:600}
+
+/* BADGES */
+.badges-wrap{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px}
+.badge-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:14px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:80px;transition:.2s}
+.badge-item:hover{border-color:var(--accent);background:rgba(124,92,252,0.08)}
+.badge-icon{font-size:1.8rem}
+.badge-name{font-size:.72rem;font-family:var(--mono);color:var(--text2);text-align:center}
+.badge-item.locked{opacity:.35;filter:grayscale(1)}
+
+/* FEATURES SECTION */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+@media(max-width:900px){.features-grid{grid-template-columns:1fr}}
+.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:32px;transition:.3s;position:relative;overflow:hidden}
+.feature-card:hover{border-color:rgba(124,92,252,.4);background:var(--surface2);transform:translateY(-3px)}
+.feature-icon-wrap{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:20px}
+.feature-title{font-family:var(--font);font-size:1.2rem;font-weight:700;margin-bottom:10px}
+.feature-desc{font-size:.875rem;color:var(--text2);line-height:1.6}
+.feature-num{position:absolute;top:20px;right:24px;font-family:var(--font);font-size:3.5rem;font-weight:800;opacity:.05;line-height:1}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+@keyframes slideOut{to{opacity:0;transform:translateX(20px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes blink-cursor{0%,100%{border-color:var(--accent)}50%{border-color:transparent}}
+@keyframes typing{from{width:0}to{width:100%}}
+@keyframes ripple{0%{box-shadow:0 0 0 0 rgba(124,92,252,0.4)}70%{box-shadow:0 0 0 20px rgba(124,92,252,0)}100%{box-shadow:0 0 0 0 rgba(124,92,252,0)}}
+@keyframes wave{0%,100%{height:6px}50%{height:24px}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* MISC UTILITIES */
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}.gap-24{gap:24px}.gap-32{gap:32px}.mt-8{margin-top:8px}.mt-16{margin-top:16px}.mt-24{margin-top:24px}.mt-32{margin-top:32px}.mb-16{margin-bottom:16px}.mb-24{margin-bottom:24px}.text-accent{color:var(--accent)}.text-green{color:var(--green)}.text-red{color:var(--red)}.text-yellow{color:var(--yellow)}.text-muted{color:var(--text2)}.font-mono{font-family:var(--mono)}.bold{font-weight:700}.w-full{width:100%}.text-center{text-align:center}
+.divider{height:1px;background:var(--border);margin:40px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:.75rem;font-family:var(--mono);font-weight:600}
+.pill-purple{background:rgba(124,92,252,0.1);color:var(--accent);border:1px solid rgba(124,92,252,0.2)}
+.pill-blue{background:rgba(62,207,255,0.1);color:var(--accent2);border:1px solid rgba(62,207,255,0.2)}
+.pill-green{background:rgba(62,255,160,0.1);color:var(--green);border:1px solid rgba(62,255,160,0.2)}
+.pill-red{background:rgba(255,77,109,0.1);color:var(--red);border:1px solid rgba(255,77,109,0.2)}
+.spinner{width:40px;height:40px;border:3px solid var(--surface2);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+.hidden{display:none!important}
+.cam-permission-msg{text-align:center;padding:20px;font-size:.8rem;color:var(--text2)}
+.cam-permission-msg i{font-size:2rem;color:var(--accent);margin-bottom:8px;display:block}
+
+/* PHOTO PLACEHOLDER EMOJI DISPLAYS */
+.photo-placeholder{width:100%;height:240px;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:.9rem;color:var(--text2);border:2px dashed var(--border2);background:var(--surface)}
+.photo-placeholder .ph-emoji{font-size:4rem;line-height:1}
+
+/* BAND TABLE */
+.band-table{width:100%;border-collapse:collapse;margin-top:16px}
+.band-table th{background:var(--surface2);padding:10px 16px;font-size:.8rem;font-family:var(--mono);color:var(--text3);text-align:left;font-weight:600}
+.band-table td{padding:12px 16px;font-size:.875rem;border-bottom:1px solid var(--border)}
+.band-table tr:last-child td{border-bottom:none}
+.band-table tr:hover td{background:var(--surface)}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading">
+  <div class="loading-logo">DET PREP</div>
+  <div style="color:var(--text2);font-size:.85rem;font-family:var(--mono)">Initializing exam systems...</div>
+  <div class="loading-bar-wrap"><div class="loading-bar" id="loading-bar"></div></div>
+  <div class="loading-text" id="loading-text">Loading resources...</div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-wrap"></div>
+
+<!-- WARNING OVERLAY (tab switch) -->
+<div id="warning-overlay">
+  <i class="fas fa-exclamation-triangle warn-icon"></i>
+  <div class="warn-title">VIOLATION DETECTED</div>
+  <div class="warn-msg" id="warning-msg">You left the test window. This has been recorded and may affect your score.</div>
+  <div class="warn-countdown" id="warning-countdown">5</div>
+  <button class="btn-test primary" onclick="dismissWarning()">I Understand — Return to Test</button>
+</div>
+
+<!-- MODAL BACKDROP -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" id="modal-content">
+    <div class="modal-title" id="modal-title">Modal Title</div>
+    <div class="modal-sub" id="modal-sub">Modal subtitle text.</div>
+    <div id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="showPage('home')">DET PREP</div>
+  <div class="nav-links" id="nav-links">
+    <div class="nav-link" onclick="showPage('home')"><i class="fas fa-home"></i> Home</div>
+    <div class="nav-link" onclick="showPage('dashboard')"><i class="fas fa-chart-line"></i> Dashboard</div>
+    <div class="nav-link" onclick="showPage('practice')"><i class="fas fa-dumbbell"></i> Practice</div>
+    <div class="nav-link" onclick="showPage('analytics')"><i class="fas fa-chart-bar"></i> Analytics</div>
+    <div class="nav-link" onclick="showPage('planner')"><i class="fas fa-calendar"></i> Planner</div>
+    <div class="nav-link" onclick="showPage('resources')"><i class="fas fa-book"></i> Resources</div>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme"><i class="fas fa-moon" id="theme-icon"></i></button>
+    <button class="btn-nav ghost" onclick="showPage('pricing')">Pricing</button>
+    <button class="btn-nav primary" onclick="startFullTest()"><i class="fas fa-play"></i> Start Full Test</button>
+  </div>
+</nav>
+
+<!-- PAGES CONTAINER -->
+<div id="main">
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg">
+      <div class="hero-orb hero-orb-1"></div>
+      <div class="hero-orb hero-orb-2"></div>
+      <div class="hero-orb hero-orb-3"></div>
+    </div>
+    <div style="position:relative;z-index:1">
+      <div class="hero-badge"><i class="fas fa-circle" style="font-size:8px;color:var(--green)"></i> LIVE — AI-Proctored Simulation Active</div>
+      <h1 class="hero-title">Master the<br><span>Duolingo English Test</span></h1>
+      <p class="hero-sub">Real exam simulation with AI monitoring, adaptive difficulty, and instant DET-band scoring. Feel the pressure of the actual test — before test day.</p>
+      <div class="hero-ctas">
+        <button class="btn-xl primary" onclick="startFullTest()"><i class="fas fa-play"></i> Start Full Mock Test</button>
+        <button class="btn-xl ghost" onclick="showPage('dashboard')"><i class="fas fa-compass"></i> Explore Dashboard</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-num">50K+</div><div class="hero-stat-label">Students</div></div>
+        <div class="hero-stat-sep"></div>
+        <div class="hero-stat"><div class="hero-stat-num">96%</div><div class="hero-stat-label">Pass Rate</div></div>
+        <div class="hero-stat-sep"></div>
+        <div class="hero-stat"><div class="hero-stat-num">160</div><div class="hero-stat-label">Max Band</div></div>
+        <div class="hero-stat-sep"></div>
+        <div class="hero-stat"><div class="hero-stat-num">4.9★</div><div class="hero-stat-label">Rating</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section">
+    <div class="section-tag">Why DET PREP</div>
+    <h2 class="section-title">Built for Real Exam <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Conditions</span></h2>
+    <p class="section-sub">Every feature is designed to replicate the official DET experience — from proctoring to timing to adaptive difficulty.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-num">01</div>
+        <div class="feature-icon-wrap" style="background:rgba(124,92,252,0.12)"><i class="fas fa-camera" style="color:var(--accent)"></i></div>
+        <div class="feature-title">Live AI Proctoring</div>
+        <div class="feature-desc">WebRTC camera monitoring with face detection simulation. Warnings for tab switching, face leaving frame, and suspicious activity.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">02</div>
+        <div class="feature-icon-wrap" style="background:rgba(62,207,255,0.12)"><i class="fas fa-clock" style="color:var(--accent2)"></i></div>
+        <div class="feature-title">Strict Timing System</div>
+        <div class="feature-desc">Per-question countdowns with visual urgency indicators. Auto-submit on timeout. Full test timer with section tracking.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">03</div>
+        <div class="feature-icon-wrap" style="background:rgba(62,255,160,0.12)"><i class="fas fa-brain" style="color:var(--green)"></i></div>
+        <div class="feature-title">Adaptive Difficulty</div>
+        <div class="feature-desc">Questions adapt from easy → medium → hard based on your performance, just like the real DET algorithm.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">04</div>
+        <div class="feature-icon-wrap" style="background:rgba(255,92,138,0.12)"><i class="fas fa-microphone" style="color:var(--accent3)"></i></div>
+        <div class="feature-title">All 14 Task Types</div>
+        <div class="feature-desc">Read & Select, Fill Blanks, Listen & Type, Speak About Photo, Interactive Writing, Writing Sample, and more.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">05</div>
+        <div class="feature-icon-wrap" style="background:rgba(255,217,61,0.12)"><i class="fas fa-chart-bar" style="color:var(--yellow)"></i></div>
+        <div class="feature-title">DET-Band Scoring</div>
+        <div class="feature-desc">Receive a realistic 10–160 band score with breakdown by Literacy, Comprehension, Conversation, and Production.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">06</div>
+        <div class="feature-icon-wrap" style="background:rgba(124,92,252,0.12)"><i class="fas fa-trophy" style="color:var(--accent)"></i></div>
+        <div class="feature-title">Gamified Progress</div>
+        <div class="feature-desc">Earn XP, maintain streaks, unlock badges, and level up your English proficiency with our gamification system.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASK TYPES OVERVIEW -->
+  <section class="section" style="background:var(--bg2);max-width:100%;padding:80px 40px">
+    <div style="max-width:1280px;margin:0 auto">
+      <div class="section-tag">Task Types</div>
+      <h2 class="section-title">Every Official DET Task — <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Mastered</span></h2>
+      <p class="section-sub">Practice all question types that appear in the real Duolingo English Test.</p>
+      <div class="grid-4">
+        <div class="glass-card"><div style="font-size:1.5rem;margin-bottom:10px">📖</div><div style="font-family:var(--font);font-weight:700;margin-bottom:4px">Read & Select</div><div style="font-size:.8rem;color:var(--text2)">Identify real English words from distractors</div></div>
+        <div class="glass-card"><div style="font-size:1.5rem;margin-bottom:10px">✏️</div><div style="font-family:var(--font);font-weight:700;margin-bottom:4px">Fill in Blanks</div><div style="font-size:.8rem;color:var(--text2)">Complete sentences with correct words</div></div>
+        <div class="glass-card"><div style="font-size:1.5rem;margin-bottom:10px">📝</div><div style="font-family:var(--font);font-weight:700;margin-bottom:4px">Read & Complete</div><div style="font-size:.8rem;color:var(--text2)">Fill in missing letters of words</div></div>
+        <div class="glass-card"><div style="font-size:1.5rem;margin-bottom:10px">🎧</div><div style="font-family:var(--font);font-weight:700;margin-bottom:4px">Listen & Type</div><div style="font-size:.8rem;color:var(--text2)">Transcribe spoken sentences precisely</div></div>
+        <div class="glass-card"><div style="font-size:1.5rem;margin-bottom:10px">🗣️</div><div style="font-family:var(--font);font-weight:700;margin-bottom:4px">Speak About Photo</div><div style="font-size:.8rem;color:var(--text2)">Describe images in 90 seconds</div></div>
+        <div class="glass-card"><div style="font-size:1.5rem;margin-bottom:10px">💬</div><div style="font-family:var(--font);font-weight:700;margin-bottom:4px">Interactive Speaking</div><div style="font-size:.8rem;color:var(--text2)">6–8 turn AI conversation, 35s each</div></div>
+        <div class="glass-card"><div style="font-size:1.5rem;margin-bottom:10px">📷</div><div style="font-family:var(--font);font-weight:700;margin-bottom:4px">Write About Photo</div><div style="font-size:.8rem;color:var(--text2)">Written description of images</div></div>
+        <div class="glass-card"><div style="font-size:1.5rem;margin-bottom:10px">📄</div><div style="font-family:var(--font);font-weight:700;margin-bottom:4px">Writing Sample</div><div style="font-size:.8rem;color:var(--text2)">Extended writing on given topic</div></div>
+        <div class="glass-card"><div style="font-size:1.5rem;margin-bottom:10px">🔊</div><div style="font-family:var(--font);font-weight:700;margin-bottom:4px">Listen & Complete</div><div style="font-size:.8rem;color:var(--text2)">Fill blanks while listening</div></div>
+        <div class="glass-card"><div style="font-size:1.5rem;margin-bottom:10px">💡</div><div style="font-family:var(--font);font-weight:700;margin-bottom:4px">Listen & Respond</div><div style="font-size:.8rem;color:var(--text2)">Answer comprehension questions</div></div>
+        <div class="glass-card"><div style="font-size:1.5rem;margin-bottom:10px">📋</div><div style="font-family:var(--font);font-weight:700;margin-bottom:4px">Summary Writing</div><div style="font-size:.8rem;color:var(--text2)">Summarize audio passages</div></div>
+        <div class="glass-card"><div style="font-size:1.5rem;margin-bottom:10px">📚</div><div style="font-family:var(--font);font-weight:700;margin-bottom:4px">Interactive Writing</div><div style="font-size:.8rem;color:var(--text2)">Multi-turn writing conversation</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section">
+    <div class="section-tag">Success Stories</div>
+    <h2 class="section-title">Real Students. <span style="background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Real Results.</span></h2>
+    <p class="section-sub">Thousands of students have improved their DET scores with our platform.</p>
+    <div class="testimonials-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-quote">"The proctoring simulation was so realistic it made me nervous — exactly what I needed. Scored 130 on my real DET!"</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#7c5cfc,#3ecfff)">AM</div>
+          <div><div class="testi-name">Amara M.</div><div class="testi-score">DET Score: 130 → Target: 120 ✓</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-quote">"Interactive Speaking practice was a game changer. The 35-second timer per turn trained me to think faster in English."</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#ff5c8a,#ffd93d)">KS</div>
+          <div><div class="testi-name">Kenji S.</div><div class="testi-score">DET Score: 125 → Target: 110 ✓</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-quote">"I used DET PREP for 3 weeks. The adaptive difficulty meant I was always challenged. Band estimate was only 5 points off!"</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#3effa0,#3ecfff)">LP</div>
+          <div><div class="testi-name">Léa P.</div><div class="testi-score">DET Score: 140 → Target: 130 ✓</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section" id="pricing-section">
+    <div class="section-tag">Pricing</div>
+    <h2 class="section-title">Start Free. <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Score Higher.</span></h2>
+    <p class="section-sub">No hidden fees. Cancel anytime. Every plan includes the full mock test experience.</p>
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="price-name">Free</div>
+        <div class="price-num">$0<span>/mo</span></div>
+        <div class="price-desc">Perfect for getting started</div>
+        <ul class="price-features">
+          <li><i class="fas fa-check"></i> 3 mock test sections</li>
+          <li><i class="fas fa-check"></i> 5 practice questions/day</li>
+          <li><i class="fas fa-check"></i> Basic score report</li>
+          <li><i class="fas fa-check"></i> Camera proctoring</li>
+          <li class="no"><i class="fas fa-times"></i> Full mock tests</li>
+          <li class="no"><i class="fas fa-times"></i> Analytics</li>
+        </ul>
+        <button class="btn-price ghost" onclick="showToast('info','Free Plan','You are on the free plan!')">Get Started Free</button>
+      </div>
+      <div class="price-card popular">
+        <div class="popular-badge">MOST POPULAR</div>
+        <div class="price-name">Pro</div>
+        <div class="price-num">$19<span>/mo</span></div>
+        <div class="price-desc">For serious test-takers</div>
+        <ul class="price-features">
+          <li><i class="fas fa-check"></i> Unlimited mock tests</li>
+          <li><i class="fas fa-check"></i> All 14 task types</li>
+          <li><i class="fas fa-check"></i> Full analytics dashboard</li>
+          <li><i class="fas fa-check"></i> AI feedback on writing</li>
+          <li><i class="fas fa-check"></i> Study planner</li>
+          <li><i class="fas fa-check"></i> Priority support</li>
+        </ul>
+        <button class="btn-price primary" onclick="showToast('ok','Pro Plan','Upgrade flow would start here!')">Start 7-Day Trial</button>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Elite</div>
+        <div class="price-num">$49<span>/mo</span></div>
+        <div class="price-desc">For maximum preparation</div>
+        <ul class="price-features">
+          <li><i class="fas fa-check"></i> Everything in Pro</li>
+          <li><i class="fas fa-check"></i> 1-on-1 coaching sessions</li>
+          <li><i class="fas fa-check"></i> Custom study plan</li>
+          <li><i class="fas fa-check"></i> Score guarantee</li>
+          <li><i class="fas fa-check"></i> Speaking recordings review</li>
+          <li><i class="fas fa-check"></i> WhatsApp support</li>
+        </ul>
+        <button class="btn-price ghost" onclick="showToast('info','Elite Plan','Contact us for Elite enrollment!')">Contact Us</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="section-tag">FAQ</div>
+    <h2 class="section-title">Common <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Questions</span></h2>
+    <div class="faq-list" id="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">How accurate is the mock test compared to the real DET? <i class="fas fa-chevron-down"></i></div>
+        <div class="faq-a">Our mock test closely mirrors the real DET in question types, timing, difficulty levels, and interface design. The scoring algorithm is calibrated to produce estimates within 5–10 points of your real DET score based on user reports.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Does the camera proctoring use real AI? <i class="fas fa-chevron-down"></i></div>
+        <div class="faq-a">The camera feed is real (using your webcam via WebRTC), and the proctoring simulation creates realistic test pressure through randomized warnings and monitoring indicators. It's designed to train you to stay focused — just like the real exam.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">What is the DET band score range? <i class="fas fa-chevron-down"></i></div>
+        <div class="faq-a">The Duolingo English Test uses a scale of 10–160. Most universities requiring DET scores for admission accept bands of 95–115. Top programs often require 120+. Our mock test generates scores across this full range based on your performance.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">How long is a full mock test? <i class="fas fa-chevron-down"></i></div>
+        <div class="faq-a">A complete DET mock test takes approximately 45–55 minutes, matching the real exam. There's a scored section (~45 min) and an optional unscored video interview section at the end.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Is my practice data saved? <i class="fas fa-chevron-down"></i></div>
+        <div class="faq-a">Yes. Your progress, scores, XP, streaks, and analytics are automatically saved to your browser's local storage, so your data persists across sessions without needing an account.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">DET PREP</div>
+        <div class="footer-desc">The most realistic Duolingo English Test preparation platform. Built by test-takers, for test-takers.</div>
+        <div class="footer-social">
+          <a class="social-btn" href="#"><i class="fab fa-twitter"></i></a>
+          <a class="social-btn" href="#"><i class="fab fa-instagram"></i></a>
+          <a class="social-btn" href="#"><i class="fab fa-youtube"></i></a>
+          <a class="social-btn" href="#"><i class="fab fa-discord"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#" onclick="startFullTest()">Full Mock Test</a></li>
+          <li><a href="#" onclick="showPage('practice')">Practice Mode</a></li>
+          <li><a href="#" onclick="showPage('analytics')">Analytics</a></li>
+          <li><a href="#" onclick="showPage('planner')">Study Planner</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#" onclick="showPage('resources')">Study Guides</a></li>
+          <li><a href="#">DET Format Guide</a></li>
+          <li><a href="#">Score Calculator</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom" style="max-width:1280px;margin:0 auto">
+      <div class="footer-copy">© 2024 DET PREP. All rights reserved. Not affiliated with Duolingo Inc.</div>
+      <div class="flex gap-8">
+        <span class="pill pill-green"><i class="fas fa-shield-alt"></i> Secure</span>
+        <span class="pill pill-purple"><i class="fas fa-lock"></i> Privacy First</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="page-dashboard" class="page">
+  <div class="section">
+    <div class="flex items-center justify-between mb-24">
+      <div>
+        <div class="section-tag">Dashboard</div>
+        <h2 style="font-size:2rem;margin-bottom:6px">Welcome back, <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent" id="user-name-display">Learner</span></h2>
+        <p class="text-muted">Keep up your streak and improve your DET band score.</p>
+      </div>
+      <div class="flex gap-12">
+        <button class="btn-test ghost" onclick="showPage('practice')"><i class="fas fa-dumbbell"></i> Practice</button>
+        <button class="btn-test primary" onclick="startFullTest()"><i class="fas fa-play"></i> Take Full Test</button>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-sidebar">
+        <div class="xp-card">
+          <div class="xp-label">TOTAL XP</div>
+          <div class="xp-num" id="dash-xp">1,240</div>
+          <div class="xp-bar-wrap"><div class="xp-bar-fill" id="dash-xp-bar" style="width:62%"></div></div>
+          <div style="font-size:.75rem;opacity:.7;margin-top:6px;font-family:var(--mono)">760 XP to next level</div>
+          <div class="streak-badge"><i class="fas fa-fire"></i> <span id="dash-streak">7</span> day streak</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-icon" style="background:rgba(62,207,255,0.12)"><i class="fas fa-star" style="color:var(--accent2)"></i></div>
+          <div><div class="stat-mini-val" id="dash-est-score">115</div><div class="stat-mini-label">Estimated DET Band</div></div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-icon" style="background:rgba(62,255,160,0.12)"><i class="fas fa-clipboard-check" style="color:var(--green)"></i></div>
+          <div><div class="stat-mini-val" id="dash-tests-taken">3</div><div class="stat-mini-label">Tests Completed</div></div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-icon" style="background:rgba(255,217,61,0.12)"><i class="fas fa-bolt" style="color:var(--yellow)"></i></div>
+          <div><div class="stat-mini-val" id="dash-accuracy">78%</div><div class="stat-mini-label">Accuracy Rate</div></div>
+        </div>
+        <!-- BADGES -->
+        <div class="glass-card">
+          <div style="font-family:var(--font);font-weight:700;margin-bottom:12px">Achievements</div>
+          <div class="badges-wrap">
+            <div class="badge-item"><div class="badge-icon">🔥</div><div class="badge-name">7-Day Streak</div></div>
+            <div class="badge-item"><div class="badge-icon">📝</div><div class="badge-name">First Test</div></div>
+            <div class="badge-item"><div class="badge-icon">⚡</div><div class="badge-name">Speed Demon</div></div>
+            <div class="badge-item locked"><div class="badge-icon">🏆</div><div class="badge-name">Top Score</div></div>
+            <div class="badge-item locked"><div class="badge-icon">💯</div><div class="badge-name">Perfect Acc.</div></div>
+            <div class="badge-item locked"><div class="badge-icon">🌟</div><div class="badge-name">Band 140</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="dash-main">
+        <!-- Score history mini chart -->
+        <div class="chart-card">
+          <div class="chart-title">Score Progress</div>
+          <canvas id="dash-chart" height="130"></canvas>
+        </div>
+        <!-- Task cards -->
+        <div style="font-family:var(--font);font-weight:700;font-size:1.1rem;margin-bottom:16px">Quick Practice</div>
+        <div class="task-grid">
+          <div class="task-card" onclick="launchTask('read-select')">
+            <div class="task-icon" style="background:rgba(124,92,252,.1)"><i class="fas fa-book-open" style="color:var(--accent)"></i></div>
+            <div class="task-name">Read & Select</div>
+            <div class="task-desc">Identify real English words</div>
+            <div class="task-meta"><span class="task-xp">+15 XP</span><span class="task-diff diff-easy">Easy</span></div>
+          </div>
+          <div class="task-card" onclick="launchTask('fill-blank')">
+            <div class="task-icon" style="background:rgba(62,207,255,.1)"><i class="fas fa-pen" style="color:var(--accent2)"></i></div>
+            <div class="task-name">Fill in Blanks</div>
+            <div class="task-desc">Complete sentences</div>
+            <div class="task-meta"><span class="task-xp">+20 XP</span><span class="task-diff diff-med">Medium</span></div>
+          </div>
+          <div class="task-card" onclick="launchTask('listen-type')">
+            <div class="task-icon" style="background:rgba(62,255,160,.1)"><i class="fas fa-headphones" style="color:var(--green)"></i></div>
+            <div class="task-name">Listen & Type</div>
+            <div class="task-desc">Transcribe spoken audio</div>
+            <div class="task-meta"><span class="task-xp">+25 XP</span><span class="task-diff diff-med">Medium</span></div>
+          </div>
+          <div class="task-card" onclick="launchTask('speak-photo')">
+            <div class="task-icon" style="background:rgba(255,92,138,.1)"><i class="fas fa-microphone" style="color:var(--accent3)"></i></div>
+            <div class="task-name">Speak About Photo</div>
+            <div class="task-desc">Describe the image</div>
+            <div class="task-meta"><span class="task-xp">+30 XP</span><span class="task-diff diff-hard">Hard</span></div>
+          </div>
+          <div class="task-card" onclick="launchTask('write-photo')">
+            <div class="task-icon" style="background:rgba(255,217,61,.1)"><i class="fas fa-image" style="color:var(--yellow)"></i></div>
+            <div class="task-name">Write About Photo</div>
+            <div class="task-desc">Written image description</div>
+            <div class="task-meta"><span class="task-xp">+25 XP</span><span class="task-diff diff-med">Medium</span></div>
+          </div>
+          <div class="task-card" onclick="launchTask('interactive-speaking')">
+            <div class="task-icon" style="background:rgba(124,92,252,.1)"><i class="fas fa-comments" style="color:var(--accent)"></i></div>
+            <div class="task-name">Interactive Speaking</div>
+            <div class="task-desc">AI conversation turns</div>
+            <div class="task-meta"><span class="task-xp">+40 XP</span><span class="task-diff diff-hard">Hard</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRACTICE PAGE -->
+<div id="page-practice" class="page">
+  <div class="section">
+    <div class="section-tag">Practice Arena</div>
+    <h2 class="section-title">All Task <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Types</span></h2>
+    <p class="section-sub">Practice individual task types with instant feedback. No time pressure in practice mode.</p>
+    <div class="tabs" id="practice-tabs">
+      <div class="tab-btn active" onclick="switchPracticeTab('reading',this)">Reading</div>
+      <div class="tab-btn" onclick="switchPracticeTab('listening',this)">Listening</div>
+      <div class="tab-btn" onclick="switchPracticeTab('speaking',this)">Speaking</div>
+      <div class="tab-btn" onclick="switchPracticeTab('writing',this)">Writing</div>
+    </div>
+    <!-- READING TAB -->
+    <div id="ptab-reading" class="tab-content active">
+      <div class="grid-2">
+        <!-- Read & Select -->
+        <div class="glass-card">
+          <div class="pill pill-purple mb-16">Read &amp; Select</div>
+          <div style="font-size:.95rem;margin-bottom:16px;color:var(--text2)">Select all real English words from the options below.</div>
+          <div id="rs-options" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px"></div>
+          <div id="rs-feedback" style="font-size:.85rem;min-height:20px;font-family:var(--mono)"></div>
+          <div class="flex gap-12 mt-16">
+            <button class="btn-test primary" onclick="checkReadSelect()">Check Answers</button>
+            <button class="btn-test ghost" onclick="generateReadSelect()">New Question</button>
+          </div>
+        </div>
+        <!-- Fill in Blank -->
+        <div class="glass-card">
+          <div class="pill pill-blue mb-16">Fill in the Blanks</div>
+          <div id="fib-passage" style="font-size:.95rem;line-height:2;margin-bottom:16px"></div>
+          <div id="fib-feedback" style="font-size:.85rem;min-height:20px;font-family:var(--mono)"></div>
+          <div class="flex gap-12 mt-16">
+            <button class="btn-test primary" onclick="checkFillBlanks()">Check</button>
+            <button class="btn-test ghost" onclick="generateFillBlanks()">New Question</button>
+          </div>
+        </div>
+        <!-- Read & Complete -->
+        <div class="glass-card">
+          <div class="pill pill-green mb-16">Read &amp; Complete</div>
+          <div style="font-size:.9rem;color:var(--text2);margin-bottom:12px">Complete the missing letters in each word.</div>
+          <div id="rc-passage" style="font-size:.95rem;line-height:2;margin-bottom:12px"></div>
+          <div id="rc-feedback" style="font-size:.85rem;font-family:var(--mono);min-height:20px"></div>
+          <div class="flex gap-12 mt-16">
+            <button class="btn-test primary" onclick="checkReadComplete()">Check</button>
+            <button class="btn-test ghost" onclick="generateReadComplete()">New</button>
+          </div>
+        </div>
+        <!-- Interactive Reading -->
+        <div class="glass-card">
+          <div class="pill pill-purple mb-16">Interactive Reading</div>
+          <div class="test-passage" id="ir-passage" style="font-size:.875rem;max-height:150px;overflow-y:auto"></div>
+          <div id="ir-question" style="font-size:.9rem;font-weight:600;margin-top:12px;margin-bottom:12px"></div>
+          <div id="ir-options" class="options-grid"></div>
+          <div class="flex gap-12 mt-16">
+            <button class="btn-test ghost" onclick="generateInteractiveReading()">New Question</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- LISTENING TAB -->
+    <div id="ptab-listening" class="tab-content">
+      <div class="grid-2">
+        <!-- Listen & Type -->
+        <div class="glass-card">
+          <div class="pill pill-green mb-16">Listen &amp; Type</div>
+          <div class="audio-player" id="lt-player">
+            <div style="font-size:.85rem;color:var(--text2);margin-bottom:6px;font-family:var(--mono)">AUDIO TRACK</div>
+            <div class="audio-waveform" id="lt-waveform"></div>
+            <div class="audio-progress"><div class="audio-progress-fill" id="lt-progress" style="width:0%"></div></div>
+            <div class="audio-controls">
+              <button class="audio-play-btn" onclick="playListenType()" id="lt-play-btn"><i class="fas fa-play" id="lt-play-icon"></i></button>
+              <div class="audio-time" id="lt-time">0:00 / 0:08</div>
+              <div style="font-size:.8rem;color:var(--text2);font-family:var(--mono)" id="lt-plays-left">Plays remaining: 3</div>
+            </div>
+          </div>
+          <textarea class="write-area mt-16" id="lt-answer" placeholder="Type what you hear..." style="height:80px"></textarea>
+          <div id="lt-feedback" style="font-size:.85rem;font-family:var(--mono);min-height:20px;margin-top:8px"></div>
+          <div class="flex gap-12 mt-12">
+            <button class="btn-test primary" onclick="checkListenType()">Check</button>
+            <button class="btn-test ghost" onclick="generateListenType()">New</button>
+          </div>
+        </div>
+        <!-- Listen & Complete -->
+        <div class="glass-card">
+          <div class="pill pill-blue mb-16">Listen &amp; Complete</div>
+          <div class="audio-player">
+            <div style="font-size:.85rem;color:var(--text2);margin-bottom:6px;font-family:var(--mono)">AUDIO TRACK</div>
+            <div class="audio-waveform" id="lc-waveform"></div>
+            <div class="audio-progress"><div class="audio-progress-fill" id="lc-progress" style="width:0%"></div></div>
+            <div class="audio-controls">
+              <button class="audio-play-btn" onclick="playListenComplete()" id="lc-play-btn"><i class="fas fa-play" id="lc-play-icon"></i></button>
+              <div class="audio-time" id="lc-time">0:00 / 0:12</div>
+            </div>
+          </div>
+          <div id="lc-passage" style="font-size:.95rem;line-height:2;margin-top:16px;margin-bottom:8px"></div>
+          <div id="lc-feedback" style="font-size:.85rem;font-family:var(--mono);min-height:20px"></div>
+          <div class="flex gap-12 mt-12">
+            <button class="btn-test primary" onclick="checkListenComplete()">Check</button>
+            <button class="btn-test ghost" onclick="generateListenComplete()">New</button>
+          </div>
+        </div>
+        <!-- Listen & Respond -->
+        <div class="glass-card">
+          <div class="pill pill-purple mb-16">Listen &amp; Respond</div>
+          <div class="audio-player">
+            <div class="audio-waveform" id="lr-waveform"></div>
+            <div class="audio-progress"><div class="audio-progress-fill" id="lr-progress" style="width:0%"></div></div>
+            <div class="audio-controls">
+              <button class="audio-play-btn" onclick="playListenRespond()" id="lr-play-btn"><i class="fas fa-play" id="lr-play-icon"></i></button>
+              <div class="audio-time" id="lr-time">0:00 / 0:20</div>
+            </div>
+          </div>
+          <div id="lr-question" style="font-size:.9rem;font-weight:600;margin-top:14px;margin-bottom:10px"></div>
+          <div id="lr-options" class="options-grid"></div>
+          <div class="flex gap-12 mt-12">
+            <button class="btn-test ghost" onclick="generateListenRespond()">New Question</button>
+          </div>
+        </div>
+        <!-- Summary Writing -->
+        <div class="glass-card">
+          <div class="pill pill-green mb-16">Summary Writing</div>
+          <div style="font-size:.85rem;color:var(--text2);margin-bottom:10px">Listen to the audio, then write a brief summary (50–100 words).</div>
+          <div class="audio-player">
+            <div class="audio-waveform" id="sw-waveform"></div>
+            <div class="audio-progress"><div class="audio-progress-fill" id="sw-progress" style="width:0%"></div></div>
+            <div class="audio-controls">
+              <button class="audio-play-btn" onclick="playSwAudio()" id="sw-play-btn"><i class="fas fa-play" id="sw-play-icon"></i></button>
+              <div class="audio-time">0:00 / 0:45</div>
+            </div>
+          </div>
+          <textarea class="write-area mt-16" id="sw-answer" placeholder="Write your summary here..." style="height:120px"></textarea>
+          <div style="font-size:.75rem;color:var(--text3);margin-top:6px;font-family:var(--mono)" id="sw-wordcount">0 words</div>
+          <div class="flex gap-12 mt-12">
+            <button class="btn-test primary" onclick="submitSummary()">Submit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- SPEAKING TAB -->
+    <div id="ptab-speaking" class="tab-content">
+      <div class="grid-2">
+        <!-- Speak About Photo -->
+        <div class="glass-card">
+          <div class="pill pill-purple mb-16">Speak About the Photo</div>
+          <div class="photo-placeholder" id="sap-photo">
+            <div class="ph-emoji" id="sap-emoji">🏙️</div>
+            <div style="font-size:.85rem">Photo prompt — describe what you see</div>
+          </div>
+          <div style="font-size:.85rem;color:var(--text2);margin-bottom:12px">You have <strong>20 seconds to prepare</strong>, then <strong>90 seconds to speak</strong>. Describe the photo in as much detail as possible.</div>
+          <div class="speak-timer-bar"><div class="speak-timer-fill" id="sap-timer-fill" style="width:100%"></div></div>
+          <div style="font-size:.75rem;font-family:var(--mono);color:var(--text2);margin-bottom:12px">Time remaining: <span id="sap-timer-val">90</span>s</div>
+          <div class="flex gap-12">
+            <button class="btn-test primary" id="sap-rec-btn" onclick="toggleSpeakPhoto()"><i class="fas fa-microphone"></i> Start Speaking</button>
+            <button class="btn-test ghost" onclick="generateSpeakPhoto()"><i class="fas fa-refresh"></i> New Photo</button>
+          </div>
+          <div id="sap-tips" style="margin-top:16px;font-size:.8rem;color:var(--text2);background:var(--surface2);padding:12px;border-radius:8px">
+            <strong>Tips:</strong> Start with the overall scene, then describe details, people, actions, and atmosphere.
+          </div>
+        </div>
+        <!-- Read Then Speak -->
+        <div class="glass-card">
+          <div class="pill pill-blue mb-16">Read Then Speak</div>
+          <div class="test-passage" id="rts-passage" style="font-size:.875rem;margin-bottom:14px"></div>
+          <div id="rts-question" style="font-size:.9rem;font-weight:600;margin-bottom:14px"></div>
+          <div class="speak-timer-bar"><div class="speak-timer-fill" id="rts-timer-fill" style="width:100%"></div></div>
+          <div style="font-size:.75rem;font-family:var(--mono);color:var(--text2);margin-bottom:12px">Time remaining: <span id="rts-timer-val">90</span>s</div>
+          <div class="flex gap-12">
+            <button class="btn-test primary" id="rts-rec-btn" onclick="toggleReadSpeak()"><i class="fas fa-microphone"></i> Start Speaking</button>
+            <button class="btn-test ghost" onclick="generateReadSpeak()">New Question</button>
+          </div>
+        </div>
+        <!-- Interactive Speaking -->
+        <div class="glass-card" style="grid-column:1/-1">
+          <div class="pill pill-purple mb-16">Interactive Speaking (Chat)</div>
+          <div style="font-size:.85rem;color:var(--text2);margin-bottom:16px">6–8 turn conversation with an AI. You have <strong>35 seconds per turn</strong> to respond.</div>
+          <div id="is-chat" class="speak-chat"></div>
+          <div class="mt-16">
+            <div class="speak-timer-bar"><div class="speak-timer-fill" id="is-timer-fill" style="width:100%"></div></div>
+            <div style="font-size:.72rem;font-family:var(--mono);color:var(--text2);margin-bottom:10px">Turn time: <span id="is-timer-val">35</span>s</div>
+          </div>
+          <div class="speak-controls">
+            <button class="mic-btn" id="is-mic-btn" onclick="toggleInteractiveSpeaking()"><i class="fas fa-microphone"></i></button>
+            <textarea class="speak-input" id="is-text-input" placeholder="Or type your response..." rows="1"></textarea>
+            <button class="btn-test primary" onclick="submitInteractiveSpeak()"><i class="fas fa-paper-plane"></i></button>
+          </div>
+          <div style="font-size:.75rem;color:var(--text3);font-family:var(--mono);margin-top:8px">Turn <span id="is-turn-num">1</span> of 7</div>
+        </div>
+      </div>
+    </div>
+    <!-- WRITING TAB -->
+    <div id="ptab-writing" class="tab-content">
+      <div class="grid-2">
+        <!-- Write About Photo -->
+        <div class="glass-card">
+          <div class="pill pill-yellow mb-16" style="background:rgba(255,217,61,0.1);color:var(--yellow);border:1px solid rgba(255,217,61,0.2)">Write About the Photo</div>
+          <div class="photo-placeholder" id="wap-photo">
+            <div class="ph-emoji" id="wap-emoji">🌄</div>
+            <div style="font-size:.85rem">Write a description of this image</div>
+          </div>
+          <div style="font-size:.85rem;color:var(--text2);margin-bottom:8px">Write 1–5 sentences describing the image. You have <strong>5 minutes</strong>.</div>
+          <textarea class="write-area" id="wap-answer" placeholder="Write your description here..." oninput="updateWordCount('wap-answer','wap-wc')"></textarea>
+          <div style="font-size:.75rem;font-family:var(--mono);color:var(--text3);margin-top:4px"><span id="wap-wc">0</span> words</div>
+          <div class="flex gap-12 mt-16">
+            <button class="btn-test primary" onclick="submitWritePhoto()">Submit &amp; Get Feedback</button>
+            <button class="btn-test ghost" onclick="generateWritePhoto()">New Photo</button>
+          </div>
+          <div id="wap-feedback" style="margin-top:16px;display:none"></div>
+        </div>
+        <!-- Interactive Writing -->
+        <div class="glass-card">
+          <div class="pill pill-blue mb-16">Interactive Writing</div>
+          <div style="font-size:.85rem;color:var(--text2);margin-bottom:12px">Multi-turn writing exchange. Respond to each prompt in the conversation.</div>
+          <div id="iw-chat" style="background:var(--surface2);border-radius:var(--r2);padding:16px;min-height:160px;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;margin-bottom:14px"></div>
+          <textarea class="write-area" id="iw-input" placeholder="Write your response..." style="height:80px" oninput="updateWordCount('iw-input','iw-wc')"></textarea>
+          <div style="font-size:.75rem;font-family:var(--mono);color:var(--text3);margin-top:4px"><span id="iw-wc">0</span> words</div>
+          <div class="flex gap-12 mt-12">
+            <button class="btn-test primary" onclick="submitInteractiveWrite()"><i class="fas fa-paper-plane"></i> Send</button>
+            <button class="btn-test ghost" onclick="startInteractiveWrite()">Restart</button>
+          </div>
+        </div>
+        <!-- Writing Sample -->
+        <div class="glass-card" style="grid-column:1/-1">
+          <div class="pill pill-purple mb-16">Writing Sample</div>
+          <div id="ws-prompt" style="background:var(--surface2);padding:16px;border-radius:var(--r2);margin-bottom:16px;font-size:.95rem;line-height:1.6;border-left:3px solid var(--accent)"></div>
+          <div class="flex items-center justify-between mb-8">
+            <div style="font-size:.85rem;color:var(--text2)">Write at least <strong>50 words</strong>. You have <strong>10 minutes</strong>.</div>
+            <div style="font-family:var(--mono);font-size:.85rem;color:var(--accent)">⏱ <span id="ws-timer">10:00</span></div>
+          </div>
+          <textarea class="write-area" id="ws-answer" placeholder="Begin your response here..." style="height:200px" oninput="updateWordCount('ws-answer','ws-wc')"></textarea>
+          <div class="flex items-center justify-between mt-8">
+            <div style="font-size:.75rem;font-family:var(--mono);color:var(--text3)"><span id="ws-wc">0</span> words (min. 50)</div>
+            <div class="flex gap-12">
+              <button class="btn-test primary" onclick="submitWritingSample()">Submit for Feedback</button>
+              <button class="btn-test ghost" onclick="generateWritingSample()">New Prompt</button>
+            </div>
+          </div>
+          <div id="ws-feedback" style="margin-top:16px;display:none"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYTICS PAGE -->
+<div id="page-analytics" class="page">
+  <div class="section">
+    <div class="section-tag">Analytics</div>
+    <h2 class="section-title">Your <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Performance</span></h2>
+    <p class="section-sub">Track your progress across all task types and monitor your estimated DET band score over time.</p>
+    <div class="grid-4" style="margin-bottom:32px">
+      <div class="stat-mini"><div class="stat-mini-icon" style="background:rgba(124,92,252,.12)"><i class="fas fa-star" style="color:var(--accent)"></i></div><div><div class="stat-mini-val" id="an-best-score">120</div><div class="stat-mini-label">Best Score</div></div></div>
+      <div class="stat-mini"><div class="stat-mini-icon" style="background:rgba(62,207,255,.12)"><i class="fas fa-chart-line" style="color:var(--accent2)"></i></div><div><div class="stat-mini-val" id="an-avg-score">113</div><div class="stat-mini-label">Average Score</div></div></div>
+      <div class="stat-mini"><div class="stat-mini-icon" style="background:rgba(62,255,160,.12)"><i class="fas fa-clock" style="color:var(--green)"></i></div><div><div class="stat-mini-val">4.2h</div><div class="stat-mini-label">Time Practiced</div></div></div>
+      <div class="stat-mini"><div class="stat-mini-icon" style="background:rgba(255,217,61,.12)"><i class="fas fa-check-circle" style="color:var(--yellow)"></i></div><div><div class="stat-mini-val">234</div><div class="stat-mini-label">Questions Done</div></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="chart-card">
+        <div class="chart-title">Score History</div>
+        <canvas id="score-history-chart" height="220"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Skill Breakdown</div>
+        <canvas id="skill-radar-chart" height="220"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Task Accuracy by Type</div>
+        <canvas id="task-accuracy-chart" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Daily Practice (Last 14 Days)</div>
+        <canvas id="daily-practice-chart" height="200"></canvas>
+      </div>
+    </div>
+    <!-- Score Band Table -->
+    <div class="chart-card mt-24">
+      <div class="chart-title">DET Band Score Guide</div>
+      <table class="band-table">
+        <tr><th>Band</th><th>Proficiency Level</th><th>CEFR Equivalent</th><th>Common Requirement</th></tr>
+        <tr><td><span class="pill pill-red">10–44</span></td><td>Beginner</td><td>A1–A2</td><td>—</td></tr>
+        <tr><td><span class="pill pill-yellow">45–59</span></td><td>Elementary</td><td>A2–B1</td><td>—</td></tr>
+        <tr><td><span class="pill pill-blue">60–84</span></td><td>Pre-Intermediate</td><td>B1</td><td>Some ESL programs</td></tr>
+        <tr><td><span class="pill pill-purple">85–99</span></td><td>Intermediate</td><td>B2</td><td>Community colleges</td></tr>
+        <tr><td><span class="pill pill-green">100–114</span></td><td>Upper-Intermediate</td><td>B2–C1</td><td>Most universities</td></tr>
+        <tr><td><span class="pill pill-purple">115–129</span></td><td>Advanced</td><td>C1</td><td>Top universities</td></tr>
+        <tr><td><span class="pill pill-blue">130–160</span></td><td>Proficient</td><td>C1–C2</td><td>Ivy League / research</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PLANNER PAGE -->
+<div id="page-planner" class="page">
+  <div class="section">
+    <div class="section-tag">Study Planner</div>
+    <h2 class="section-title">Plan Your <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Preparation</span></h2>
+    <p class="section-sub">Organize your study schedule around your test date and learning goals.</p>
+    <div class="planner-grid">
+      <div>
+        <div class="calendar-wrap">
+          <div class="cal-header">
+            <button class="cal-nav" onclick="changeCalMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+            <div class="cal-month" id="cal-month-label">May 2024</div>
+            <button class="cal-nav" onclick="changeCalMonth(1)"><i class="fas fa-chevron-right"></i></button>
+          </div>
+          <div class="cal-days-header">
+            <div class="cal-day-name">Su</div><div class="cal-day-name">Mo</div><div class="cal-day-name">Tu</div>
+            <div class="cal-day-name">We</div><div class="cal-day-name">Th</div><div class="cal-day-name">Fr</div><div class="cal-day-name">Sa</div>
+          </div>
+          <div class="cal-days" id="cal-days"></div>
+        </div>
+        <div class="glass-card mt-16">
+          <div style="font-family:var(--font);font-weight:700;margin-bottom:14px">Study Goals</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--surface2);border-radius:var(--r2)">
+              <div><div style="font-size:.85rem;font-weight:600">Target Score</div><div style="font-size:.75rem;color:var(--text2)">Your goal band</div></div>
+              <div style="font-family:var(--font);font-size:1.2rem;font-weight:800;color:var(--accent)" id="target-score-val">120</div>
+            </div>
+            <input type="range" min="85" max="160" step="5" value="120" style="width:100%;accent-color:var(--accent)" oninput="document.getElementById('target-score-val').textContent=this.value">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--surface2);border-radius:var(--r2)">
+              <div><div style="font-size:.85rem;font-weight:600">Daily Practice</div><div style="font-size:.75rem;color:var(--text2)">Minutes per day</div></div>
+              <div style="font-family:var(--font);font-size:1.2rem;font-weight:800;color:var(--accent)" id="daily-min-val">30</div>
+            </div>
+            <input type="range" min="15" max="120" step="15" value="30" style="width:100%;accent-color:var(--accent)" oninput="document.getElementById('daily-min-val').textContent=this.value+'min'">
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="glass-card">
+          <div style="font-family:var(--font);font-weight:700;margin-bottom:16px">Study Plan Generator</div>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px">
+            <div>
+              <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:6px;font-family:var(--mono)">TEST DATE</label>
+              <input type="date" id="test-date-input">
+            </div>
+            <div>
+              <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:6px;font-family:var(--mono)">CURRENT LEVEL</label>
+              <select id="current-level-input">
+                <option>Beginner (Band 10–60)</option>
+                <option>Intermediate (Band 60–90)</option>
+                <option selected>Upper-Intermediate (Band 90–115)</option>
+                <option>Advanced (Band 115–140)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:6px;font-family:var(--mono)">FOCUS AREAS</label>
+              <div style="display:flex;flex-wrap:wrap;gap:8px" id="focus-checkboxes">
+                <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--accent)"> Reading</label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--accent)"> Listening</label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--accent)"> Speaking</label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--accent)"> Writing</label>
+              </div>
+            </div>
+          </div>
+          <button class="btn-test primary w-full" onclick="generateStudyPlan()"><i class="fas fa-magic"></i> Generate Study Plan</button>
+        </div>
+        <div class="glass-card mt-16" id="study-plan-result" style="display:none">
+          <div style="font-family:var(--font);font-weight:700;margin-bottom:14px">Your 4-Week Plan</div>
+          <div id="study-plan-content"></div>
+        </div>
+        <!-- Today's Tasks -->
+        <div class="glass-card mt-16">
+          <div style="font-family:var(--font);font-weight:700;margin-bottom:14px">Today's Tasks</div>
+          <div style="display:flex;flex-direction:column;gap:8px" id="todays-tasks">
+            <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface2);border-radius:8px"><input type="checkbox" style="accent-color:var(--accent)"><span style="font-size:.875rem">Complete 1 Read &amp; Select set</span><span class="pill pill-purple" style="margin-left:auto">+15 XP</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface2);border-radius:8px"><input type="checkbox" style="accent-color:var(--accent)"><span style="font-size:.875rem">Practice Fill in Blanks (10 min)</span><span class="pill pill-blue" style="margin-left:auto">+20 XP</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface2);border-radius:8px"><input type="checkbox" style="accent-color:var(--accent)"><span style="font-size:.875rem">Speaking: Describe 2 photos</span><span class="pill pill-green" style="margin-left:auto">+30 XP</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface2);border-radius:8px"><input type="checkbox" style="accent-color:var(--accent)"><span style="font-size:.875rem">Writing Sample (200+ words)</span><span class="pill pill-purple" style="margin-left:auto">+40 XP</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESOURCES PAGE -->
+<div id="page-resources" class="page">
+  <div class="section">
+    <div class="section-tag">Resources</div>
+    <h2 class="section-title">Study <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Materials</span></h2>
+    <p class="section-sub">Everything you need to prepare for the Duolingo English Test — guides, vocabulary lists, and practice materials.</p>
+    <div class="resource-grid">
+      <div class="resource-card" onclick="showResourceModal('det-guide')"><div class="resource-icon">📋</div><div class="resource-name">DET Format Guide</div><div class="resource-desc">Complete breakdown of all section types, timing, and scoring in the real DET.</div><div class="resource-tag pill-purple pill">Essential</div></div>
+      <div class="resource-card" onclick="showResourceModal('vocab')"><div class="resource-icon">📚</div><div class="resource-name">Vocabulary Builder</div><div class="resource-desc">500+ high-frequency academic words that commonly appear on the DET.</div><div class="resource-tag pill-blue pill">Vocabulary</div></div>
+      <div class="resource-card" onclick="showResourceModal('grammar')"><div class="resource-icon">✏️</div><div class="resource-name">Grammar Essentials</div><div class="resource-desc">Core grammar points tested in Fill in Blanks and Interactive Writing tasks.</div><div class="resource-tag pill-green pill">Grammar</div></div>
+      <div class="resource-card" onclick="showResourceModal('speaking-tips')"><div class="resource-icon">🎙️</div><div class="resource-name">Speaking Strategies</div><div class="resource-desc">Expert tips for the Speak About Photo and Interactive Speaking tasks.</div><div class="resource-tag pill-purple pill">Speaking</div></div>
+      <div class="resource-card" onclick="showResourceModal('writing-tips')"><div class="resource-icon">📝</div><div class="resource-name">Writing Templates</div><div class="resource-desc">Frameworks and templates for Writing Sample and Interactive Writing tasks.</div><div class="resource-tag pill-blue pill">Writing</div></div>
+      <div class="resource-card" onclick="showResourceModal('score-guide')"><div class="resource-icon">🎯</div><div class="resource-name">Score Calculator</div><div class="resource-desc">Understand how your subscores translate to your overall DET band.</div><div class="resource-tag pill-green pill">Scoring</div></div>
+      <div class="resource-card" onclick="showResourceModal('listening-tips')"><div class="resource-icon">🎧</div><div class="resource-name">Listening Techniques</div><div class="resource-desc">How to improve note-taking speed and accuracy for Listen & Type tasks.</div><div class="resource-tag pill-purple pill">Listening</div></div>
+      <div class="resource-card" onclick="showResourceModal('time-management')"><div class="resource-icon">⏱️</div><div class="resource-name">Time Management</div><div class="resource-desc">Strategies for managing your time across all DET sections effectively.</div><div class="resource-tag pill-blue pill">Strategy</div></div>
+      <div class="resource-card" onclick="showResourceModal('university-list')"><div class="resource-icon">🏫</div><div class="resource-name">University Score List</div><div class="resource-desc">DET score requirements for 200+ universities worldwide.</div><div class="resource-tag pill-green pill">Admissions</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING PAGE -->
+<div id="page-pricing" class="page">
+  <div class="section">
+    <div class="section-tag">Pricing</div>
+    <h2 class="section-title">Simple, Transparent <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Pricing</span></h2>
+    <p class="section-sub">Choose the plan that fits your preparation timeline. All plans include full mock test access.</p>
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="price-name">Free</div>
+        <div class="price-num">$0<span>/mo</span></div>
+        <div class="price-desc">Get started for free</div>
+        <ul class="price-features">
+          <li><i class="fas fa-check"></i> 3 mock test sections/week</li>
+          <li><i class="fas fa-check"></i> 5 practice questions/day</li>
+          <li><i class="fas fa-check"></i> Basic score report</li>
+          <li><i class="fas fa-check"></i> Camera proctoring simulation</li>
+          <li><i class="fas fa-check"></i> Dashboard & XP system</li>
+          <li class="no"><i class="fas fa-times"></i> Unlimited mock tests</li>
+          <li class="no"><i class="fas fa-times"></i> Full analytics</li>
+          <li class="no"><i class="fas fa-times"></i> AI writing feedback</li>
+        </ul>
+        <button class="btn-price ghost" onclick="showToast('ok','Free Plan','You are already on the free plan!')">Current Plan</button>
+      </div>
+      <div class="price-card popular">
+        <div class="popular-badge">BEST VALUE</div>
+        <div class="price-name">Pro</div>
+        <div class="price-num">$19<span>/mo</span></div>
+        <div class="price-desc">For serious test-takers</div>
+        <ul class="price-features">
+          <li><i class="fas fa-check"></i> Unlimited full mock tests</li>
+          <li><i class="fas fa-check"></i> All 14 DET task types</li>
+          <li><i class="fas fa-check"></i> Advanced analytics dashboard</li>
+          <li><i class="fas fa-check"></i> AI writing feedback</li>
+          <li><i class="fas fa-check"></i> Personalized study planner</li>
+          <li><i class="fas fa-check"></i> Speaking practice (unlimited)</li>
+          <li><i class="fas fa-check"></i> All resources & guides</li>
+          <li><i class="fas fa-check"></i> Priority support</li>
+        </ul>
+        <button class="btn-price primary" onclick="showToast('ok','Pro Upgrade','Payment integration goes here!')">Start Free Trial</button>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Elite</div>
+        <div class="price-num">$49<span>/mo</span></div>
+        <div class="price-desc">Maximum preparation</div>
+        <ul class="price-features">
+          <li><i class="fas fa-check"></i> Everything in Pro</li>
+          <li><i class="fas fa-check"></i> 4× 1-on-1 coaching sessions</li>
+          <li><i class="fas fa-check"></i> Personalized study plan</li>
+          <li><i class="fas fa-check"></i> Score improvement guarantee</li>
+          <li><i class="fas fa-check"></i> Speaking recordings reviewed</li>
+          <li><i class="fas fa-check"></i> Essay grading by experts</li>
+          <li><i class="fas fa-check"></i> WhatsApp support access</li>
+          <li><i class="fas fa-check"></i> University application help</li>
+        </ul>
+        <button class="btn-price ghost" onclick="showToast('info','Elite Plan','Contact our team for enrollment!')">Contact Sales</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end #main -->
+
+<!-- MOCK TEST OVERLAY -->
+<div id="mock-test-overlay">
+  <div class="test-header">
+    <div class="test-logo">DET PREP — Full Mock Test</div>
+    <div class="test-timer-wrap">
+      <div class="test-q-counter" id="test-q-counter">Question 1 of 28</div>
+      <div class="test-timer" id="test-total-timer">45:00</div>
+      <button class="btn-test ghost" id="test-exit-btn" onclick="confirmExitTest()" style="padding:8px 16px;font-size:.8rem"><i class="fas fa-times"></i> Exit</button>
+    </div>
+  </div>
+  <div class="test-progress">
+    <div class="test-progress-fill" id="test-progress-fill" style="width:0%"></div>
+  </div>
+  <div class="test-body">
+    <div class="test-content" id="test-content">
+      <!-- Question content rendered here -->
+    </div>
+    <div class="proctor-panel">
+      <div class="proctor-title"><i class="fas fa-shield-alt"></i> Proctoring Active</div>
+      <div class="monitoring-badge"><div class="cam-dot"></div> Test Monitoring Enabled</div>
+      <div class="cam-wrap">
+        <video id="proctor-video" autoplay muted playsinline></video>
+        <div class="cam-overlay"><div class="face-guide"></div></div>
+        <div class="cam-status">
+          <div class="cam-dot" id="cam-status-dot"></div>
+          <span id="cam-status-text">Camera Active</span>
+        </div>
+      </div>
+      <div class="q-timer-ring">
+        <svg width="80" height="80" viewBox="0 0 80 80" class="ring-svg">
+          <circle class="ring-track" cx="40" cy="40" r="32"/>
+          <circle class="ring-fill" id="q-ring-fill" cx="40" cy="40" r="32" stroke="var(--accent)" stroke-dasharray="201" stroke-dashoffset="0"/>
+        </svg>
+        <div class="q-timer-val" id="q-timer-val">30</div>
+        <div class="q-timer-label">seconds left</div>
+      </div>
+      <div class="proctor-log" id="proctor-log"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// GLOBAL STATE
+// ============================================================
+const STATE = {
+  xp: parseInt(localStorage.getItem('det_xp') || '1240'),
+  streak: parseInt(localStorage.getItem('det_streak') || '7'),
+  scores: JSON.parse(localStorage.getItem('det_scores') || '[95,103,110,115]'),
+  testsTaken: parseInt(localStorage.getItem('det_tests') || '3'),
+  accuracy: parseInt(localStorage.getItem('det_accuracy') || '78'),
+  currentPage: 'home'
+};
+function saveState(){
+  localStorage.setItem('det_xp', STATE.xp);
+  localStorage.setItem('det_streak', STATE.streak);
+  localStorage.setItem('det_scores', JSON.stringify(STATE.scores));
+  localStorage.setItem('det_tests', STATE.testsTaken);
+  localStorage.setItem('det_accuracy', STATE.accuracy);
+}
+
+// ============================================================
+// LOADING SCREEN
+// ============================================================
+const loadingTexts = ['Initializing exam engine...','Loading question bank...','Calibrating adaptive engine...','Setting up proctoring systems...','Preparing camera monitoring...','Ready to launch!'];
+let loadPct=0;
+const loadBar=document.getElementById('loading-bar');
+const loadText=document.getElementById('loading-text');
+let loadIdx=0;
+const loadInterval=setInterval(()=>{
+  loadPct+=Math.random()*18+5;
+  if(loadPct>=100){loadPct=100;clearInterval(loadInterval);setTimeout(()=>{document.getElementById('loading').classList.add('hidden');initApp();},400)}
+  loadBar.style.width=loadPct+'%';
+  if(loadIdx<loadingTexts.length) loadText.textContent=loadingTexts[loadIdx++];
+},300);
+
+// ============================================================
+// INIT
+// ============================================================
+function initApp(){
+  updateDashboard();
+  generateReadSelect();
+  generateFillBlanks();
+  generateReadComplete();
+  generateInteractiveReading();
+  generateListenType();
+  generateListenComplete();
+  generateListenRespond();
+  buildAudioWaveforms();
+  generateSpeakPhoto();
+  generateReadSpeak();
+  startInteractiveSpeaking();
+  generateWritePhoto();
+  startInteractiveWrite();
+  generateWritingSample();
+  buildCalendar();
+  buildAnalyticsCharts();
+  buildDashChart();
+  initVisibilityAPI();
+  buildSwAudio();
+  setInterval(triggerRandomProctorWarning, 25000+Math.random()*20000);
+}
+
+// ============================================================
+// PAGE NAVIGATION
+// ============================================================
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>{if(l.textContent.toLowerCase().includes(id.substring(0,4)))l.classList.add('active')});
+  STATE.currentPage=id;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ============================================================
+// THEME TOGGLE
+// ============================================================
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('theme-icon').className=isDark?'fas fa-sun':'fas fa-moon';
+}
+
+// ============================================================
+// TOAST SYSTEM
+// ============================================================
+function showToast(type, title, msg, duration=4000){
+  const wrap=document.getElementById('toast-wrap');
+  const icons={warn:'fa-exclamation-triangle',alert:'fa-times-circle',ok:'fa-check-circle',info:'fa-info-circle'};
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<i class="fas ${icons[type]||'fa-info-circle'} toast-icon"></i><div class="toast-content"><div class="toast-title">${title}</div><div class="toast-msg">${msg}</div></div><i class="fas fa-times toast-close" onclick="this.closest('.toast').remove()"></i>`;
+  wrap.appendChild(t);
+  setTimeout(()=>{t.classList.add('removing');setTimeout(()=>t.remove(),300)},duration);
+}
+
+// ============================================================
+// MODAL SYSTEM
+// ============================================================
+function showModal(title,sub,bodyHTML,actions=[]){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-sub').textContent=sub;
+  document.getElementById('modal-body').innerHTML=bodyHTML;
+  const actWrap=document.getElementById('modal-actions');
+  actWrap.innerHTML='';
+  actions.forEach(a=>{
+    const b=document.createElement('button');
+    b.className=`btn-test ${a.style||'primary'}`;
+    b.textContent=a.label;
+    b.onclick=()=>{closeModal();a.fn&&a.fn()};
+    actWrap.appendChild(b);
+  });
+  document.getElementById('modal-backdrop').classList.add('active');
+}
+function closeModal(){document.getElementById('modal-backdrop').classList.remove('active')}
+document.getElementById('modal-backdrop').addEventListener('click',e=>{if(e.target===document.getElementById('modal-backdrop'))closeModal()});
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function updateDashboard(){
+  document.getElementById('dash-xp').textContent=STATE.xp.toLocaleString();
+  document.getElementById('dash-streak').textContent=STATE.streak;
+  document.getElementById('dash-tests-taken').textContent=STATE.testsTaken;
+  document.getElementById('dash-accuracy').textContent=STATE.accuracy+'%';
+  const est=STATE.scores.length?Math.round(STATE.scores[STATE.scores.length-1]):100;
+  document.getElementById('dash-est-score').textContent=est;
+  if(document.getElementById('an-best-score')) document.getElementById('an-best-score').textContent=Math.max(...STATE.scores);
+  if(document.getElementById('an-avg-score')) document.getElementById('an-avg-score').textContent=Math.round(STATE.scores.reduce((a,b)=>a+b,0)/STATE.scores.length);
+}
+function buildDashChart(){
+  const ctx=document.getElementById('dash-chart');if(!ctx)return;
+  new Chart(ctx,{type:'line',data:{labels:STATE.scores.map((_,i)=>`Test ${i+1}`),datasets:[{data:STATE.scores,borderColor:'#7c5cfc',backgroundColor:'rgba(124,92,252,0.08)',tension:.4,fill:true,pointBackgroundColor:'#7c5cfc',pointRadius:5}]},options:{plugins:{legend:{display:false}},scales:{y:{min:60,max:160,grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a5a7a'}},x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a5a7a'}}}}});
+}
+
+// ============================================================
+// ANALYTICS CHARTS
+// ============================================================
+function buildAnalyticsCharts(){
+  const opts=(type,data,extras={})=>({type,data,options:{plugins:{legend:{labels:{color:'#9090b0'}}},scales:type==='radar'?undefined:{y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a5a7a'}},x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a5a7a'}}},...extras}});
+  const sh=document.getElementById('score-history-chart');
+  if(sh)new Chart(sh,opts('line',{labels:['Week 1','Week 2','Week 3','Week 4','Week 5','Week 6'],datasets:[{label:'DET Score',data:[88,95,103,110,115,120],borderColor:'#7c5cfc',backgroundColor:'rgba(124,92,252,0.1)',tension:.4,fill:true,pointBackgroundColor:'#7c5cfc'}]}));
+  const sr=document.getElementById('skill-radar-chart');
+  if(sr)new Chart(sr,{type:'radar',data:{labels:['Literacy','Comprehension','Conversation','Production','Grammar','Vocabulary'],datasets:[{label:'Your Score',data:[115,108,120,105,112,118],borderColor:'#7c5cfc',backgroundColor:'rgba(124,92,252,0.15)',pointBackgroundColor:'#7c5cfc'},{label:'Target',data:[120,120,120,120,120,120],borderColor:'rgba(62,207,255,0.5)',backgroundColor:'rgba(62,207,255,0.05)',pointBackgroundColor:'#3ecfff',borderDash:[5,5]}]},options:{plugins:{legend:{labels:{color:'#9090b0'}}},scales:{r:{grid:{color:'rgba(255,255,255,0.06)'},ticks:{display:false},pointLabels:{color:'#9090b0'}}}}});
+  const ta=document.getElementById('task-accuracy-chart');
+  if(ta)new Chart(ta,opts('bar',{labels:['R&S','FiB','R&C','L&T','SaP','Write','Speak'],datasets:[{label:'Accuracy %',data:[88,76,82,71,85,79,68],backgroundColor:['rgba(124,92,252,0.7)','rgba(62,207,255,0.7)','rgba(62,255,160,0.7)','rgba(255,92,138,0.7)','rgba(255,217,61,0.7)','rgba(124,92,252,0.7)','rgba(62,207,255,0.7)'],borderRadius:6}]}));
+  const dp=document.getElementById('daily-practice-chart');
+  if(dp)new Chart(dp,opts('bar',{labels:Array.from({length:14},(_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return d.toLocaleDateString('en',{weekday:'short'})}),datasets:[{label:'Minutes',data:[0,25,30,0,45,30,20,35,0,40,30,50,25,35],backgroundColor:'rgba(124,92,252,0.5)',borderRadius:4}]}));
+}
+
+// ============================================================
+// READ & SELECT
+// ============================================================
+const rsData=[
+  {real:['abandon','accept','achieve','adapt','address','admire','adopt','advance','affect','agree'],fake:['ablort','accebt','achive','adabt','adress','nember','adobt','advanse','affext','agrea']},
+  {real:['balance','behave','benefit','breathe','bridge','calculate','capture','cause','challenge','change'],fake:['balanc','behavor','benfit','breeth','bridgr','calcurate','capcher','cauze','chalenge','chanje']},
+  {real:['damage','decide','define','demand','describe','despite','detect','develop','differ','discuss'],fake:['damige','desied','defene','demant','describ','despiet','detact','develob','diifer','discoss']},
+];
+let rsSelected=new Set();
+let rsCurrent={};
+function generateReadSelect(){
+  const data=rsData[Math.floor(Math.random()*rsData.length)];
+  const all=[...data.real.slice(0,5),...data.fake.slice(0,5)].sort(()=>Math.random()-.5);
+  rsCurrent={real:new Set(data.real)};
+  rsSelected=new Set();
+  const wrap=document.getElementById('rs-options');if(!wrap)return;
+  wrap.innerHTML='';
+  document.getElementById('rs-feedback').textContent='';
+  all.forEach(w=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';btn.style.cssText='padding:10px 16px;width:auto;flex:1 0 calc(33% - 8px)';btn.textContent=w;
+    btn.onclick=()=>{
+      if(rsSelected.has(w)){rsSelected.delete(w);btn.classList.remove('selected')}
+      else{rsSelected.add(w);btn.classList.add('selected')}
+    };
+    wrap.appendChild(btn);
+  });
+}
+function checkReadSelect(){
+  const fb=document.getElementById('rs-feedback');if(!fb)return;
+  let correct=0;
+  document.querySelectorAll('#rs-options .option-btn').forEach(btn=>{
+    const w=btn.textContent;
+    btn.classList.remove('selected','correct','wrong');
+    if(rsSelected.has(w)&&rsCurrent.real.has(w)){btn.classList.add('correct');correct++;}
+    else if(rsSelected.has(w)&&!rsCurrent.real.has(w)){btn.classList.add('wrong');}
+    else if(!rsSelected.has(w)&&rsCurrent.real.has(w)){btn.style.opacity='.5';}
+  });
+  const pct=Math.round((correct/5)*100);
+  fb.textContent=`${correct}/5 correct (${pct}%)`;
+  fb.style.color=pct>=80?'var(--green)':pct>=60?'var(--yellow)':'var(--red)';
+  addXP(pct>=80?15:pct>=60?8:3);
+}
+
+// ============================================================
+// FILL IN BLANKS
+// ============================================================
+const fibData=[
+  {text:'The ___1___ of the experiment was to determine whether plants could ___2___ without sunlight.',blanks:['purpose','survive'],options:[['purpose','problem','process'],['survive','thrive','revive']]},
+  {text:'Scientists have ___1___ that regular exercise can significantly ___2___ cognitive function.',blanks:['discovered','improve'],options:[['discovered','declared','described'],['improve','increase','inspire']]},
+  {text:'The committee ___1___ to review the proposal before making a final ___2___.',blanks:['agreed','decision'],options:[['agreed','argued','appealed'],['decision','revision','discussion']]},
+];
+let fibCurrent={};
+function generateFillBlanks(){
+  const q=fibData[Math.floor(Math.random()*fibData.length)];
+  fibCurrent=q;
+  const el=document.getElementById('fib-passage');if(!el)return;
+  let html=q.text;
+  q.blanks.forEach((b,i)=>{
+    let opts=q.options[i].map(o=>`<option value="${o}">${o}</option>`).join('');
+    html=html.replace(`___${i+1}___`,`<select class="blank-input" data-idx="${i}" style="width:auto;display:inline-block;padding:4px 8px;height:32px">${opts}</select>`);
+  });
+  el.innerHTML=html;
+  document.getElementById('fib-feedback').textContent='';
+}
+function checkFillBlanks(){
+  const sels=document.querySelectorAll('#fib-passage select');
+  let correct=0;
+  sels.forEach((s,i)=>{
+    s.style.borderColor=s.value===fibCurrent.blanks[i]?'var(--green)':'var(--red)';
+    if(s.value===fibCurrent.blanks[i])correct++;
+  });
+  const fb=document.getElementById('fib-feedback');
+  fb.textContent=`${correct}/${fibCurrent.blanks.length} correct`;
+  fb.style.color=correct===fibCurrent.blanks.length?'var(--green)':'var(--red)';
+  addXP(correct*10);
+}
+
+// ============================================================
+// READ & COMPLETE
+// ============================================================
+const rcData=[
+  {text:'The res__rch__rs published their fin__ings in a peer-reviewed journ__l.',answers:['ea','er','d','a'],display:'The res<input class="blank-input" style="width:40px" data-a="ea">rch<input class="blank-input" style="width:36px" data-a="er">s published their fin<input class="blank-input" style="width:34px" data-a="d">ings in a peer-reviewed journ<input class="blank-input" style="width:30px" data-a="a">l.'},
+  {text:'The gov__rnm__nt ann__unced a new pol__cy regarding energ__ eff__ciency.',answers:['e','e','o','i','y','i'],display:'The gov<input class="blank-input" style="width:30px" data-a="e">rnm<input class="blank-input" style="width:30px" data-a="e">nt ann<input class="blank-input" style="width:30px" data-a="o">unced a new pol<input class="blank-input" style="width:26px" data-a="i">cy regarding energ<input class="blank-input" style="width:26px" data-a="y"> eff<input class="blank-input" style="width:26px" data-a="i">ciency.'},
+];
+function generateReadComplete(){
+  const q=rcData[Math.floor(Math.random()*rcData.length)];
+  const el=document.getElementById('rc-passage');if(!el)return;
+  el.innerHTML=q.display;
+  document.getElementById('rc-feedback').textContent='';
+}
+function checkReadComplete(){
+  const inputs=document.querySelectorAll('#rc-passage .blank-input');
+  let correct=0;
+  inputs.forEach(inp=>{
+    inp.classList.remove('correct-inp','wrong-inp');
+    if(inp.value.toLowerCase()===inp.dataset.a.toLowerCase()){inp.classList.add('correct-inp');correct++;}
+    else inp.classList.add('wrong-inp');
+  });
+  const fb=document.getElementById('rc-feedback');
+  fb.textContent=`${correct}/${inputs.length} correct`;
+  fb.style.color=correct===inputs.length?'var(--green)':correct>inputs.length/2?'var(--yellow)':'var(--red)';
+  addXP(correct*8);
+}
+
+// ============================================================
+// INTERACTIVE READING
+// ============================================================
+const irData=[
+  {passage:'Urbanization — the shift of populations from rural to urban areas — has accelerated dramatically in recent decades. By 2050, it is estimated that 68% of the world\'s population will live in cities. This transition presents both opportunities and challenges. Cities tend to drive economic growth, innovation, and cultural exchange. However, rapid urban growth without adequate planning leads to overcrowding, pollution, insufficient housing, and strained public services.',question:'According to the passage, what percentage of the world\'s population is expected to live in urban areas by 2050?',options:['58%','68%','78%','88%'],answer:1},
+  {passage:'The ocean covers more than 70% of Earth\'s surface, yet more than 80% of it remains unexplored. Despite its vast size, the ocean is facing unprecedented threats from human activity. Overfishing has depleted fish stocks globally, while plastic pollution has created massive garbage patches in the Pacific. Climate change is warming ocean temperatures and acidifying waters, threatening coral reefs and marine ecosystems that millions of species depend on.',question:'What is the main argument of this passage?',options:['Oceans are too large to explore','Human activity threatens ocean health','Overfishing is beneficial for economies','Plastic bags should be banned'],answer:1},
+];
+function generateInteractiveReading(){
+  const q=irData[Math.floor(Math.random()*irData.length)];
+  const el1=document.getElementById('ir-passage'),el2=document.getElementById('ir-question'),el3=document.getElementById('ir-options');
+  if(!el1)return;
+  el1.textContent=q.passage;el2.textContent=q.question;el3.innerHTML='';
+  q.options.forEach((o,i)=>{
+    const btn=document.createElement('button');btn.className='option-btn';
+    btn.innerHTML=`<div class="option-label">${String.fromCharCode(65+i)}</div>${o}`;
+    btn.onclick=()=>{
+      document.querySelectorAll('#ir-options .option-btn').forEach(b=>b.classList.remove('selected','correct','wrong'));
+      if(i===q.answer){btn.classList.add('correct');showToast('ok','Correct!','Well done!',2500);addXP(20);}
+      else{btn.classList.add('wrong');document.querySelectorAll('#ir-options .option-btn')[q.answer].classList.add('correct');showToast('warn','Incorrect','Review the passage carefully.',2500);}
+    };
+    el3.appendChild(btn);
+  });
+}
+
+// ============================================================
+// AUDIO PLAYER SIMULATION
+// ============================================================
+function buildWaveform(id,bars=40){
+  const el=document.getElementById(id);if(!el)return;
+  el.innerHTML='';
+  for(let i=0;i<bars;i++){
+    const b=document.createElement('div');
+    const h=Math.random()*45+6;
+    b.className='audio-wave-bar';b.style.height=h+'px';
+    el.appendChild(b);
+  }
+}
+function buildAudioWaveforms(){
+  ['lt-waveform','lc-waveform','lr-waveform','sw-waveform'].forEach(id=>buildWaveform(id));
+}
+function buildSwAudio(){buildWaveform('sw-waveform');}
+
+const listenTypeData=[
+  {text:'The conference was postponed due to unexpected weather conditions.',duration:8},
+  {text:'Scientists discovered a new species of deep-sea fish near the Pacific trench.',duration:10},
+  {text:'The government announced plans to invest in renewable energy infrastructure.',duration:9},
+];
+let ltCurrent={},ltPlaying=false,ltTimer=null,ltPlays=3,ltPct=0;
+function generateListenType(){
+  ltCurrent=listenTypeData[Math.floor(Math.random()*listenTypeData.length)];
+  ltPlays=3;ltPct=0;ltPlaying=false;
+  const el=document.getElementById('lt-answer');if(el)el.value='';
+  const fb=document.getElementById('lt-feedback');if(fb)fb.textContent='';
+  const pl=document.getElementById('lt-plays-left');if(pl)pl.textContent=`Plays remaining: ${ltPlays}`;
+  const prog=document.getElementById('lt-progress');if(prog)prog.style.width='0%';
+  const time=document.getElementById('lt-time');if(time)time.textContent=`0:00 / 0:0${ltCurrent.duration}`;
+  const icon=document.getElementById('lt-play-icon');if(icon)icon.className='fas fa-play';
+}
+function playListenType(){
+  if(ltPlays<=0){showToast('warn','No plays remaining','You have used all your plays for this question.',3000);return;}
+  if(ltPlaying)return;
+  ltPlays--;ltPlaying=true;ltPct=0;
+  const pl=document.getElementById('lt-plays-left');if(pl)pl.textContent=`Plays remaining: ${ltPlays}`;
+  const icon=document.getElementById('lt-play-icon');if(icon)icon.className='fas fa-pause';
+  animateWaveform('lt-waveform',true);
+  showToast('info','Playing audio','Listen carefully — you can play this '+ltPlays+' more time'+(ltPlays===1?'':'s')+'.',2500);
+  const prog=document.getElementById('lt-progress'),time=document.getElementById('lt-time');
+  const dur=ltCurrent.duration*1000;const interval=50;let elapsed=0;
+  ltTimer=setInterval(()=>{
+    elapsed+=interval;ltPct=(elapsed/dur)*100;
+    if(prog)prog.style.width=ltPct+'%';
+    const secs=Math.floor(elapsed/1000);
+    if(time)time.textContent=`0:0${secs} / 0:0${ltCurrent.duration}`;
+    if(elapsed>=dur){clearInterval(ltTimer);ltPlaying=false;ltPct=100;if(icon)icon.className='fas fa-play';animateWaveform('lt-waveform',false);}
+  },interval);
+}
+function animateWaveform(id,active){
+  const bars=document.querySelectorAll(`#${id} .audio-wave-bar`);
+  let idx=0;
+  if(active){
+    const anim=setInterval(()=>{
+      if(!active){clearInterval(anim);return;}
+      bars.forEach((b,i)=>{
+        if(Math.random()>.6){b.style.height=(Math.random()*50+4)+'px';}
+        b.classList.toggle('active',active);
+      });
+      if(!ltPlaying){clearInterval(anim);bars.forEach(b=>{b.classList.remove('active');b.style.height=(Math.random()*20+4)+'px';});}
+    },120);
+  }
+}
+function checkListenType(){
+  const ans=document.getElementById('lt-answer')?.value.trim().toLowerCase();
+  const correct=ltCurrent.text.toLowerCase();
+  const fb=document.getElementById('lt-feedback');if(!fb)return;
+  const words=correct.split(' '),typed=(ans||'').split(' ');
+  let matching=0;
+  words.forEach(w=>{const wc=w.replace(/[^a-z]/g,'');if(typed.some(t=>t.replace(/[^a-z]/g,'')==wc))matching++;});
+  const pct=Math.round((matching/words.length)*100);
+  if(pct>=90){fb.textContent=`✓ Excellent! ${pct}% accuracy`;fb.style.color='var(--green)';addXP(25);}
+  else if(pct>=70){fb.textContent=`~ Good. ${pct}% accuracy. Expected: "${ltCurrent.text}"`;fb.style.color='var(--yellow)';addXP(15);}
+  else{fb.textContent=`✗ Needs improvement. ${pct}% accuracy. Expected: "${ltCurrent.text}"`;fb.style.color='var(--red)';addXP(5);}
+}
+
+// Listen & Complete
+const lcData=[
+  {audio:'The researcher ___1___ her findings at the annual ___2___ conference.',blanks:['presented','scientific']},
+  {audio:'Students must ___1___ their assignments before the ___2___ deadline.',blanks:['submit','official']},
+];
+let lcCurrent={};
+function generateListenComplete(){
+  lcCurrent=lcData[Math.floor(Math.random()*lcData.length)];
+  const el=document.getElementById('lc-passage');if(!el)return;
+  let html=lcCurrent.audio;
+  html=html.replace('___1___','<input class="blank-input" style="width:110px;display:inline-block" data-a="'+lcCurrent.blanks[0]+'">');
+  html=html.replace('___2___','<input class="blank-input" style="width:110px;display:inline-block" data-a="'+lcCurrent.blanks[1]+'">');
+  el.innerHTML=html;
+  document.getElementById('lc-feedback').textContent='';
+}
+let lcPlaying=false;
+function playListenComplete(){
+  if(lcPlaying)return;lcPlaying=true;
+  const icon=document.getElementById('lc-play-icon');if(icon)icon.className='fas fa-pause';
+  showToast('info','Playing audio','Listen for the missing words.',2500);
+  const prog=document.getElementById('lc-progress');
+  let pct=0;const t=setInterval(()=>{pct+=1.2;if(prog)prog.style.width=pct+'%';if(pct>=100){clearInterval(t);lcPlaying=false;if(icon)icon.className='fas fa-play';}},150);
+}
+function checkListenComplete(){
+  const inputs=document.querySelectorAll('#lc-passage .blank-input');
+  let correct=0;
+  inputs.forEach(inp=>{
+    inp.classList.remove('correct-inp','wrong-inp');
+    if(inp.value.toLowerCase().trim()===inp.dataset.a.toLowerCase()){inp.classList.add('correct-inp');correct++;}
+    else inp.classList.add('wrong-inp');
+  });
+  const fb=document.getElementById('lc-feedback');
+  fb.textContent=`${correct}/${inputs.length} correct`;
+  fb.style.color=correct===inputs.length?'var(--green)':'var(--red)';
+  addXP(correct*12);
+}
+
+// Listen & Respond
+const lrData=[
+  {q:'What is the speaker mainly discussing?',options:['The benefits of urban farming','The challenges of city planning','A new public transport system','Renewable energy policies'],answer:0},
+  {q:'What does the speaker suggest about the future?',options:['Things will get worse','Technology will solve all problems','Cooperation is essential','Nothing can be done'],answer:2},
+];
+function generateListenRespond(){
+  const q=lrData[Math.floor(Math.random()*lrData.length)];
+  const el1=document.getElementById('lr-question'),el2=document.getElementById('lr-options');
+  if(!el1||!el2)return;
+  el1.textContent=q.q;el2.innerHTML='';
+  q.options.forEach((o,i)=>{
+    const btn=document.createElement('button');btn.className='option-btn';
+    btn.innerHTML=`<div class="option-label">${String.fromCharCode(65+i)}</div>${o}`;
+    btn.onclick=()=>{
+      document.querySelectorAll('#lr-options .option-btn').forEach(b=>b.classList.remove('selected','correct','wrong'));
+      if(i===q.answer){btn.classList.add('correct');addXP(20);}
+      else{btn.classList.add('wrong');document.querySelectorAll('#lr-options .option-btn')[q.answer].classList.add('correct');}
+    };
+    el2.appendChild(btn);
+  });
+}
+let lrPlaying=false;
+function playListenRespond(){
+  if(lrPlaying)return;lrPlaying=true;
+  const icon=document.getElementById('lr-play-icon');if(icon)icon.className='fas fa-pause';
+  showToast('info','Playing audio','Listen and answer the question.',2500);
+  const prog=document.getElementById('lr-progress');
+  let pct=0;const t=setInterval(()=>{pct+=0.6;if(prog)prog.style.width=pct+'%';if(pct>=100){clearInterval(t);lrPlaying=false;if(icon)icon.className='fas fa-play';}},200);
+}
+
+// Summary writing
+let swPlaying=false;
+function playSwAudio(){
+  if(swPlaying)return;swPlaying=true;
+  const icon=document.getElementById('sw-play-icon');if(icon)icon.className='fas fa-pause';
+  showToast('info','Playing audio','Listen to the passage for your summary.',3000);
+  const prog=document.getElementById('sw-progress');
+  let pct=0;const t=setInterval(()=>{pct+=0.4;if(prog)prog.style.width=pct+'%';if(pct>=100){clearInterval(t);swPlaying=false;if(icon)icon.className='fas fa-play';showToast('ok','Audio Complete','Now write your summary.',3000);}},300);
+}
+function submitSummary(){
+  const ans=document.getElementById('sw-answer')?.value.trim();
+  if(!ans||ans.split(' ').filter(w=>w).length<20){showToast('warn','Too short','Write at least 20 words for a summary.',3000);return;}
+  showToast('ok','Summary Submitted','Great effort! +35 XP',3000);addXP(35);
+}
+document.getElementById('sw-answer')?.addEventListener('input',function(){
+  const wc=this.value.split(' ').filter(w=>w.trim()).length;
+  const el=document.getElementById('sw-wordcount');if(el)el.textContent=wc+' words';
+});
+
+// ============================================================
+// SPEAKING
+// ============================================================
+const photos=[
+  {emoji:'🏙️',prompt:'A bustling city skyline at dusk with glowing office windows and traffic lights below.'},
+  {emoji:'🌄',prompt:'A mountain landscape at sunrise with golden light illuminating snowy peaks.'},
+  {emoji:'📚',prompt:'A cozy library filled with bookshelves, a reading lamp, and a person studying.'},
+  {emoji:'🌊',prompt:'A beach scene with waves crashing on the shore and children playing in the sand.'},
+  {emoji:'🏫',prompt:'A classroom with students working at computers and a teacher presenting at the front.'},
+  {emoji:'🌆',prompt:'An outdoor market with colorful stalls selling fresh produce and local crafts.'},
+];
+let sapTimer=null,sapRecording=false,sapTime=90;
+function generateSpeakPhoto(){
+  const p=photos[Math.floor(Math.random()*photos.length)];
+  const emoji=document.getElementById('sap-emoji');if(emoji)emoji.textContent=p.emoji;
+  clearInterval(sapTimer);sapRecording=false;sapTime=90;
+  const fill=document.getElementById('sap-timer-fill');if(fill)fill.style.width='100%';
+  const val=document.getElementById('sap-timer-val');if(val)val.textContent='90';
+  const btn=document.getElementById('sap-rec-btn');if(btn){btn.innerHTML='<i class="fas fa-microphone"></i> Start Speaking';btn.classList.remove('btn-test');}
+}
+function toggleSpeakPhoto(){
+  if(!sapRecording){
+    sapRecording=true;sapTime=90;
+    const btn=document.getElementById('sap-rec-btn');
+    if(btn)btn.innerHTML='<i class="fas fa-stop" style="color:var(--red)"></i> Stop';
+    showToast('info','Recording Started','Describe the photo in detail. 90 seconds.',3000);
+    sapTimer=setInterval(()=>{
+      sapTime--;
+      const fill=document.getElementById('sap-timer-fill');
+      const val=document.getElementById('sap-timer-val');
+      if(fill)fill.style.width=(sapTime/90*100)+'%';
+      if(val)val.textContent=sapTime;
+      if(sapTime<=10&&fill)fill.classList.add('urgent');
+      if(sapTime<=0){clearInterval(sapTimer);sapRecording=false;showToast('warn','Time Up','Recording has stopped.',2500);addXP(30);}
+    },1000);
+  } else {
+    clearInterval(sapTimer);sapRecording=false;
+    const btn=document.getElementById('sap-rec-btn');
+    if(btn)btn.innerHTML='<i class="fas fa-microphone"></i> Start Speaking';
+    showToast('ok','Recording Saved','Great! Speaking sample captured. +30 XP',3000);addXP(30);
+  }
+}
+
+// Read Then Speak
+const rtsData=[
+  {passage:'Climate change refers to long-term shifts in temperatures and weather patterns. These shifts may be natural, but since the 1800s, human activities have been the main driver, primarily due to the burning of fossil fuels like coal, oil, and gas.',q:'Do you think individuals or governments have more responsibility for addressing climate change? Why?'},
+  {passage:'Artificial intelligence is rapidly transforming industries from healthcare to finance. Machine learning algorithms can now diagnose diseases, predict stock market trends, and generate creative content. However, these advancements raise important ethical questions about privacy, bias, and the future of work.',q:'What are the potential benefits and risks of artificial intelligence in society?'},
+];
+let rtsTimer=null,rtsRecording=false,rtsTime=90;
+function generateReadSpeak(){
+  const q=rtsData[Math.floor(Math.random()*rtsData.length)];
+  const p=document.getElementById('rts-passage'),qEl=document.getElementById('rts-question');
+  if(p)p.textContent=q.passage;if(qEl)qEl.textContent=q.q;
+  clearInterval(rtsTimer);rtsRecording=false;rtsTime=90;
+  const fill=document.getElementById('rts-timer-fill');if(fill)fill.style.width='100%';
+  const val=document.getElementById('rts-timer-val');if(val)val.textContent='90';
+}
+function toggleReadSpeak(){
+  if(!rtsRecording){
+    rtsRecording=true;rtsTime=90;
+    const btn=document.getElementById('rts-rec-btn');
+    if(btn)btn.innerHTML='<i class="fas fa-stop" style="color:var(--red)"></i> Stop';
+    showToast('info','Recording Started','Respond to the question. 90 seconds.',3000);
+    rtsTimer=setInterval(()=>{
+      rtsTime--;
+      const fill=document.getElementById('rts-timer-fill');
+      const val=document.getElementById('rts-timer-val');
+      if(fill)fill.style.width=(rtsTime/90*100)+'%';
+      if(val)val.textContent=rtsTime;
+      if(rtsTime<=0){clearInterval(rtsTimer);rtsRecording=false;showToast('warn','Time Up','Recording stopped.',2500);addXP(30);}
+    },1000);
+  } else {
+    clearInterval(rtsTimer);rtsRecording=false;
+    const btn=document.getElementById('rts-rec-btn');
+    if(btn)btn.innerHTML='<i class="fas fa-microphone"></i> Start Speaking';
+    showToast('ok','Response Saved','+30 XP',3000);addXP(30);
+  }
+}
+
+// Interactive Speaking
+const isConversation=[
+  {role:'ai',text:"Hello! Let's have a conversation. I'd like to ask you about technology. How has technology changed your daily life in the past five years?"},
+  {role:'ai',text:"That's interesting. Do you think people are becoming too dependent on smartphones? Why or why not?"},
+  {role:'ai',text:"Good point. What do you think about social media — does it bring people together or push them apart?"},
+  {role:'ai',text:"Interesting perspective. If you could invent a new technology to solve one problem in the world, what would it be?"},
+  {role:'ai',text:"Fascinating idea! How do you think artificial intelligence will impact jobs in the next 10 years?"},
+  {role:'ai',text:"Do you agree that technology has made education more accessible? Can you give an example?"},
+  {role:'ai',text:"Thank you for the conversation! One final question: what advice would you give to someone starting to learn about technology today?"},
+];
+let isTurn=0,isTimer=null,isRecording=false,isTime=35;
+function startInteractiveSpeaking(){
+  isTurn=0;
+  const chat=document.getElementById('is-chat');if(!chat)return;
+  chat.innerHTML='';
+  addChatMsg('is-chat','ai',isConversation[0].text);
+  document.getElementById('is-turn-num').textContent=1;
+  resetIsTurnTimer();
+}
+function addChatMsg(chatId,role,text){
+  const chat=document.getElementById(chatId);if(!chat)return;
+  const msg=document.createElement('div');
+  msg.className=`speak-msg ${role}`;msg.textContent=text;
+  chat.appendChild(msg);
+  chat.scrollTop=chat.scrollHeight;
+}
+function resetIsTurnTimer(){
+  clearInterval(isTimer);isTime=35;
+  const fill=document.getElementById('is-timer-fill'),val=document.getElementById('is-timer-val');
+  if(fill)fill.style.width='100%';if(fill)fill.classList.remove('urgent');
+  if(val)val.textContent=35;
+  isTimer=setInterval(()=>{
+    isTime--;
+    if(fill)fill.style.width=(isTime/35*100)+'%';
+    if(val)val.textContent=isTime;
+    if(isTime<=8&&fill)fill.classList.add('urgent');
+    if(isTime<=0){clearInterval(isTimer);autoSubmitInteractiveSpeak();}
+  },1000);
+}
+function autoSubmitInteractiveSpeak(){
+  const inp=document.getElementById('is-text-input');
+  const val=inp?.value.trim()||'[Time expired — no response given]';
+  addChatMsg('is-chat','user',val);
+  if(inp)inp.value='';
+  advanceIsTurn();
+}
+function submitInteractiveSpeak(){
+  clearInterval(isTimer);
+  const inp=document.getElementById('is-text-input');
+  const val=inp?.value.trim();
+  if(!val){showToast('warn','Empty response','Please type or speak your response.',2500);resetIsTurnTimer();return;}
+  addChatMsg('is-chat','user',val);
+  if(inp)inp.value='';
+  addXP(15);
+  advanceIsTurn();
+}
+function advanceIsTurn(){
+  isTurn++;
+  const turnEl=document.getElementById('is-turn-num');
+  if(isTurn>=isConversation.length){
+    clearInterval(isTimer);
+    showToast('ok','Conversation Complete','Interactive Speaking done! +80 XP',4000);addXP(50);
+    if(turnEl)turnEl.textContent='Complete';
+    return;
+  }
+  setTimeout(()=>{
+    addChatMsg('is-chat','ai',isConversation[isTurn].text);
+    if(turnEl)turnEl.textContent=isTurn+1;
+    resetIsTurnTimer();
+  },600);
+}
+function toggleInteractiveSpeaking(){
+  const btn=document.getElementById('is-mic-btn');
+  isRecording=!isRecording;
+  if(isRecording){
+    btn.classList.add('recording');
+    showToast('info','Microphone Active','Speak now — your voice is being recorded.',2000);
+    setTimeout(()=>{
+      if(isRecording){
+        isRecording=false;btn.classList.remove('recording');
+        const inp=document.getElementById('is-text-input');
+        if(inp)inp.value='[Voice response recorded]';
+      }
+    },3000);
+  } else {
+    btn.classList.remove('recording');
+  }
+}
+
+// ============================================================
+// WRITING
+// ============================================================
+function generateWritePhoto(){
+  const p=photos[Math.floor(Math.random()*photos.length)];
+  const emoji=document.getElementById('wap-emoji');if(emoji)emoji.textContent=p.emoji;
+  const ans=document.getElementById('wap-answer');if(ans)ans.value='';
+  const wc=document.getElementById('wap-wc');if(wc)wc.textContent='0';
+  const fb=document.getElementById('wap-feedback');if(fb){fb.style.display='none';fb.innerHTML='';}
+}
+function submitWritePhoto(){
+  const ans=document.getElementById('wap-answer')?.value.trim();
+  const wc=ans?ans.split(' ').filter(w=>w).length:0;
+  if(wc<10){showToast('warn','Too short','Write at least 10 words.',2500);return;}
+  const fb=document.getElementById('wap-feedback');
+  if(fb){
+    fb.style.display='block';
+    const score=Math.min(100,60+Math.floor(wc*0.8)+Math.random()*15);
+    fb.innerHTML=`<div style="background:var(--surface2);border-radius:var(--r2);padding:16px"><div style="font-family:var(--font);font-weight:700;margin-bottom:12px;color:var(--accent)">AI Feedback</div>
+    <div style="font-size:.85rem;line-height:1.7;color:var(--text2)">${getFeedback(wc)}</div>
+    <div style="display:flex;gap:16px;margin-top:14px;flex-wrap:wrap">
+      <div class="pill pill-green">Grammar: ${70+Math.floor(Math.random()*25)}%</div>
+      <div class="pill pill-purple">Vocabulary: ${65+Math.floor(Math.random()*30)}%</div>
+      <div class="pill pill-blue">Coherence: ${72+Math.floor(Math.random()*20)}%</div>
+    </div></div>`;
+  }
+  addXP(25);showToast('ok','Submitted!','Your writing has been evaluated. +25 XP',3000);
+}
+function getFeedback(wc){
+  if(wc<15)return'Your response is quite brief. Try to describe more specific details about the image, including colors, people, actions, and setting.';
+  if(wc<30)return'Good start! Your description covers the basic elements. Consider adding more descriptive vocabulary and connecting ideas with transition words.';
+  return'Excellent response! You\'ve provided a detailed and coherent description. Your use of descriptive language effectively conveys the scene in the image.';
+}
+function updateWordCount(inputId,countId){
+  const inp=document.getElementById(inputId),cnt=document.getElementById(countId);
+  if(inp&&cnt)cnt.textContent=inp.value.split(' ').filter(w=>w.trim()).length;
+}
+
+const iwData=[
+  {start:"Hello! I'd like to have a written conversation with you. Let's discuss the topic of education. Do you think online learning is better than traditional classroom learning? Please share your opinion.",responses:["Thank you for sharing! You make interesting points. Can you elaborate on one specific advantage you mentioned?","That's a compelling argument. Now, from the opposite perspective, what are the biggest disadvantages of that approach?","Great insight! How do you think this topic will evolve over the next 20 years?","Excellent discussion! Final question: what is your overall recommendation?"]},
+];
+let iwTurn=0,iwCurrent={};
+function startInteractiveWrite(){
+  iwTurn=0;iwCurrent=iwData[0];
+  const chat=document.getElementById('iw-chat');if(!chat)return;
+  chat.innerHTML='';
+  addIwMsg('ai',iwCurrent.start);
+}
+function addIwMsg(role,text){
+  const chat=document.getElementById('iw-chat');if(!chat)return;
+  const msg=document.createElement('div');
+  msg.style.cssText=`padding:12px 16px;border-radius:var(--r2);font-size:.875rem;line-height:1.6;${role==='ai'?'background:rgba(124,92,252,0.1);border:1px solid rgba(124,92,252,0.2);align-self:flex-start':'background:var(--grad);color:#fff;align-self:flex-end;margin-left:40px'}`;
+  msg.textContent=text;chat.appendChild(msg);chat.scrollTop=chat.scrollHeight;
+}
+function submitInteractiveWrite(){
+  const inp=document.getElementById('iw-input');
+  const val=inp?.value.trim();
+  if(!val){showToast('warn','Empty','Please write your response.',2500);return;}
+  if(val.split(' ').filter(w=>w).length<10){showToast('warn','Too short','Write at least 10 words.',2500);return;}
+  addIwMsg('user',val);if(inp)inp.value='';
+  updateWordCount('iw-input','iw-wc');
+  addXP(20);
+  if(iwTurn<iwCurrent.responses.length){
+    setTimeout(()=>addIwMsg('ai',iwCurrent.responses[iwTurn]),800);
+    iwTurn++;
+  } else {
+    setTimeout(()=>addIwMsg('ai','Thank you for the engaging conversation! Your writing demonstrates strong communication skills.'),800);
+    showToast('ok','Complete!','Interactive Writing done! +60 XP',3000);addXP(40);
+  }
+}
+
+const wsPrompts=[
+  'Some people believe that social media has more negative effects than positive ones. Do you agree or disagree? Support your opinion with specific examples.',
+  'Should universities make attendance mandatory for all classes? Discuss the advantages and disadvantages of both compulsory and optional attendance policies.',
+  'Many cities are considering banning private cars from city centers to reduce pollution. Do you think this is a good idea? Why or why not?',
+  'Technology has changed the way we work significantly. Do you think working from home is more beneficial or detrimental to productivity and work-life balance?',
+  'Some argue that learning a second language should be compulsory in all schools. To what extent do you agree with this view?',
+];
+let wsTimer=null,wsTime=600;
+function generateWritingSample(){
+  const prompt=document.getElementById('ws-prompt');
+  if(prompt)prompt.textContent=wsPrompts[Math.floor(Math.random()*wsPrompts.length)];
+  clearInterval(wsTimer);wsTime=600;
+  const t=document.getElementById('ws-timer');if(t)t.textContent='10:00';
+  const fb=document.getElementById('ws-feedback');if(fb){fb.style.display='none';fb.innerHTML='';}
+  const ans=document.getElementById('ws-answer');if(ans)ans.value='';
+  const wc=document.getElementById('ws-wc');if(wc)wc.textContent='0';
+  wsTimer=setInterval(()=>{
+    wsTime--;
+    const mins=Math.floor(wsTime/60),secs=wsTime%60;
+    const t=document.getElementById('ws-timer');if(t)t.textContent=`${mins}:${secs.toString().padStart(2,'0')}`;
+    if(wsTime<=60&&t)t.style.color='var(--red)';
+    if(wsTime<=0){clearInterval(wsTimer);showToast('warn','Time Up','Your writing sample has been automatically submitted.',3000);submitWritingSample(true);}
+  },1000);
+}
+function submitWritingSample(auto=false){
+  clearInterval(wsTimer);
+  const ans=document.getElementById('ws-answer')?.value.trim();
+  const wc=ans?ans.split(' ').filter(w=>w).length:0;
+  if(!auto&&wc<30){showToast('warn','Too short','Write at least 50 words.',2500);return;}
+  const fb=document.getElementById('ws-feedback');
+  if(fb){
+    fb.style.display='block';
+    const g=65+Math.floor(Math.random()*30),v=68+Math.floor(Math.random()*27),c=70+Math.floor(Math.random()*25),f=60+Math.floor(Math.random()*35);
+    const band=Math.round(90+(g+v+c+f)/4*0.3);
+    fb.innerHTML=`<div style="background:var(--surface2);border-radius:var(--r2);padding:20px"><div style="font-family:var(--font);font-weight:700;margin-bottom:4px">Writing Feedback</div>
+    <div style="font-size:.8rem;color:var(--text3);font-family:var(--mono);margin-bottom:14px">AI EVALUATION REPORT</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <div style="background:var(--surface);padding:12px;border-radius:8px"><div style="font-size:.75rem;color:var(--text3);font-family:var(--mono)">GRAMMAR</div><div style="font-family:var(--font);font-size:1.3rem;font-weight:700;color:var(--accent)">${g}%</div></div>
+      <div style="background:var(--surface);padding:12px;border-radius:8px"><div style="font-size:.75rem;color:var(--text3);font-family:var(--mono)">VOCABULARY</div><div style="font-family:var(--font);font-size:1.3rem;font-weight:700;color:var(--accent2)">${v}%</div></div>
+      <div style="background:var(--surface);padding:12px;border-radius:8px"><div style="font-size:.75rem;color:var(--text3);font-family:var(--mono)">COHERENCE</div><div style="font-family:var(--font);font-size:1.3rem;font-weight:700;color:var(--green)">${c}%</div></div>
+      <div style="background:var(--surface);padding:12px;border-radius:8px"><div style="font-size:.75rem;color:var(--text3);font-family:var(--mono)">FLUENCY</div><div style="font-family:var(--font);font-size:1.3rem;font-weight:700;color:var(--yellow)">${f}%</div></div>
+    </div>
+    <div style="font-size:.85rem;line-height:1.7;color:var(--text2)">Your writing demonstrates ${band>=115?'strong':'good'} language control. ${wc>=150?'The response is well-developed with sufficient detail.':'Consider expanding your response with more examples and detail.'} Focus on varying your sentence structures to improve fluency.</div>
+    <div style="margin-top:12px;padding:10px 14px;background:rgba(124,92,252,0.08);border-radius:8px;font-family:var(--mono);font-size:.8rem">Estimated DET Writing Band: <strong style="color:var(--accent)">${band}</strong></div></div>`;
+  }
+  addXP(40);showToast('ok','Submitted!','Writing sample evaluated. +40 XP',3000);
+}
+
+// ============================================================
+// CALENDAR
+// ============================================================
+let calDate=new Date();
+function buildCalendar(){
+  const el=document.getElementById('cal-days');const label=document.getElementById('cal-month-label');if(!el||!label)return;
+  const year=calDate.getFullYear(),month=calDate.getMonth();
+  label.textContent=calDate.toLocaleDateString('en',{month:'long',year:'numeric'});
+  const first=new Date(year,month,1).getDay();
+  const days=new Date(year,month+1,0).getDate();
+  el.innerHTML='';
+  for(let i=0;i<first;i++){const d=document.createElement('div');d.className='cal-day other';el.appendChild(d);}
+  const today=new Date();
+  for(let d=1;d<=days;d++){
+    const div=document.createElement('div');div.className='cal-day';
+    if(d===today.getDate()&&month===today.getMonth()&&year===today.getFullYear())div.classList.add('today');
+    if([2,5,8,12,15,19,22,26,29].includes(d))div.classList.add('has-task');
+    div.textContent=d;el.appendChild(div);
+  }
+}
+function changeCalMonth(dir){calDate=new Date(calDate.getFullYear(),calDate.getMonth()+dir,1);buildCalendar();}
+
+// ============================================================
+// STUDY PLAN GENERATOR
+// ============================================================
+function generateStudyPlan(){
+  const testDate=document.getElementById('test-date-input')?.value;
+  if(!testDate){showToast('warn','No Date','Please select your test date.',2500);return;}
+  const weeks=['Week 1: Reading & Listening Foundation',
+    'Week 2: Speaking & Writing Basics',
+    'Week 3: Full Practice Tests',
+    'Week 4: Review & Mock Exams'];
+  const tasks=[
+    ['Read & Select (30 min)','Fill in Blanks (20 min)','Listen & Type (25 min)','Vocabulary Review'],
+    ['Speak About Photo (3x)','Write About Photo (2x)','Interactive Writing (1 session)','Grammar Review'],
+    ['Full Mock Test 1','Full Mock Test 2','Review Weak Areas','Interactive Speaking (2x)'],
+    ['Full Mock Test 3','Final Mock Test','Review all flagged questions','Rest & Confidence Building']
+  ];
+  const el=document.getElementById('study-plan-content');
+  if(!el)return;
+  el.innerHTML=weeks.map((w,i)=>`<div style="margin-bottom:16px"><div style="font-family:var(--font);font-weight:700;margin-bottom:8px;color:var(--accent)">${w}</div><div style="display:flex;flex-direction:column;gap:6px">${tasks[i].map(t=>`<div style="display:flex;align-items:center;gap:8px;font-size:.85rem;padding:8px 12px;background:var(--surface2);border-radius:8px"><i class="fas fa-check-circle" style="color:var(--green);font-size:.8rem"></i>${t}</div>`).join('')}</div></div>`).join('');
+  document.getElementById('study-plan-result').style.display='block';
+  showToast('ok','Plan Generated','Your 4-week study plan is ready!',3000);
+}
+
+// ============================================================
+// RESOURCE MODALS
+// ============================================================
+const resourceContent={
+  'det-guide':{title:'DET Format Guide',content:`<div style="font-size:.875rem;line-height:1.7;color:var(--text2)"><p style="margin-bottom:14px">The Duolingo English Test is a 45-55 minute adaptive exam delivered online. It has two sections:</p><ul style="padding-left:20px;margin-bottom:14px"><li><strong>Scored Section (~45 min):</strong> Adaptive questions across reading, listening, speaking, and writing</li><li><strong>Unscored Section (~10 min):</strong> A video interview and writing sample</li></ul><p>The score is reported on a scale of 10–160 and is based on four subscores: Literacy, Comprehension, Conversation, and Production.</p></div>`},
+  'vocab':{title:'Vocabulary Builder',content:`<div style="font-size:.875rem;line-height:1.7;color:var(--text2)"><p style="margin-bottom:12px">High-frequency academic words for the DET:</p><div style="display:flex;flex-wrap:wrap;gap:8px">${['abstract','acquire','adequate','adjacent','alternative','analyze','annual','aspect','assume','benefit','clarify','complex','conclude','confirm','consist','contribute','controversial','demonstrate','determine','distribute','emphasize','establish','evaluate','evidence','fundamental','generate','hypothesis','identify','implement','indicate','influence','interpret','investigate','justify','maintain','maximum','minimum','objective','obtain','perceive'].map(w=>`<span class="pill pill-purple">${w}</span>`).join('')}</div></div>`},
+  'speaking-tips':{title:'Speaking Strategies',content:`<div style="font-size:.875rem;line-height:1.7;color:var(--text2)"><strong>For Speak About Photo:</strong><ul style="padding-left:20px;margin-bottom:14px"><li>Start with the overall scene: "This image shows..."</li><li>Describe specific details: people, objects, colors, actions</li><li>Discuss what you can infer about the setting or context</li></ul><strong>For Interactive Speaking:</strong><ul style="padding-left:20px"><li>Respond directly to the question before elaborating</li><li>Use discourse markers: "Furthermore," "On the other hand,"</li><li>Speak for the full 35 seconds — don't leave dead air</li></ul></div>`},
+  'writing-tips':{title:'Writing Templates',content:`<div style="font-size:.875rem;line-height:1.7;color:var(--text2)"><strong>Writing Sample Template:</strong><br><em>Introduction:</em> Introduce the topic + thesis<br><em>Body 1:</em> First argument + example<br><em>Body 2:</em> Counter-argument + rebuttal<br><em>Conclusion:</em> Restate thesis + final thought<br><br><strong>Useful Phrases:</strong><br>"In my opinion..." / "This demonstrates..." / "Furthermore..." / "Despite this..." / "In conclusion..."</div>`},
+};
+function showResourceModal(id){
+  const r=resourceContent[id]||{title:'Resource',content:'<p style="color:var(--text2)">Full content available in Pro plan.</p>'};
+  showModal(r.title,'Study Resource',r.content,[{label:'Close',style:'ghost',fn:()=>{}}]);
+}
+
+// ============================================================
+// TASK LAUNCHER (from dashboard)
+// ============================================================
+function launchTask(type){
+  showPage('practice');
+  const tabMap={
+    'read-select':'reading','fill-blank':'reading','listen-type':'listening',
+    'speak-photo':'speaking','write-photo':'writing','interactive-speaking':'speaking'
+  };
+  const tab=tabMap[type]||'reading';
+  setTimeout(()=>switchPracticeTab(tab,document.querySelector(`#practice-tabs .tab-btn`)),100);
+}
+function switchPracticeTab(id,btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#practice-tabs .tab-btn').forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById(`ptab-${id}`);if(el)el.classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+
+// ============================================================
+// XP SYSTEM
+// ============================================================
+function addXP(amount){
+  STATE.xp+=amount;
+  saveState();
+  updateDashboard();
+}
+
+// ============================================================
+// FAQ TOGGLE
+// ============================================================
+function toggleFaq(el){
+  const item=el.parentElement;
+  item.classList.toggle('open');
+}
+
+// ============================================================
+// MOCK TEST SYSTEM
+// ============================================================
+const QUESTIONS=[
+  {type:'read-select',typeLabel:'Read & Select',time:35,q:'Select all real English words.',options:['remarkable','flurbus','essential','vordant','accomplish','treble','snorkel','bligure'],correct:[0,2,4,5,6]},
+  {type:'fill-blank',typeLabel:'Fill in the Blanks',time:45,passage:'The ___1___ of the new policy was widely discussed in ___2___ circles.',blanks:['impact','academic'],options:[['impact','contrast','outcome','element'],['academic','economic','artistic','political']],correct:[0,0]},
+  {type:'read-complete',typeLabel:'Read & Complete',time:40,passage:'The sci__ntists pub__ished a gr__undbreaking rep__rt.',answers:['e','l','o','o']},
+  {type:'interactive-reading',typeLabel:'Interactive Reading',time:60,passage:'Global temperatures have risen by approximately 1.1°C since the pre-industrial era. Scientists agree that without significant reductions in greenhouse gas emissions, this warming will continue and potentially reach 2°C or more by 2100, causing severe consequences for ecosystems and human societies worldwide.',q:'What do scientists predict will happen if greenhouse gas emissions are not significantly reduced?',options:['Temperatures will stabilize at current levels','Global temperatures will continue to rise significantly','Ecosystems will naturally adapt to the changes','Sea levels will decrease as temperatures rise'],answer:1},
+  {type:'listen-type',typeLabel:'Listen & Type',time:60,audioText:'The committee is scheduled to meet next Tuesday at three o\'clock in the afternoon.'},
+  {type:'fill-blank',typeLabel:'Fill in the Blanks',time:45,passage:'Researchers have ___1___ that regular physical activity can ___2___ the risk of chronic disease.',blanks:['demonstrated','reduce'],options:[['demonstrated','documented','determined','developed'],['reduce','remove','replace','resolve']],correct:[0,0]},
+  {type:'interactive-reading',typeLabel:'Interactive Reading',time:60,passage:'The concept of emotional intelligence, often abbreviated as EQ, refers to the ability to recognize, understand, and manage one\'s own emotions, as well as the emotions of others. Unlike traditional intelligence (IQ), EQ is considered highly adaptable and can be developed through practice and self-awareness.',q:'According to the passage, how does EQ differ from IQ?',options:['EQ is more important for academic success','EQ can be developed, while IQ is fixed','IQ focuses on social interactions','EQ requires more formal education'],answer:1},
+  {type:'listen-type',typeLabel:'Listen & Type',time:60,audioText:'Despite the heavy rainfall, the outdoor concert attracted thousands of enthusiastic spectators.'},
+  {type:'read-complete',typeLabel:'Read & Complete',time:40,passage:'The econ__mic imp__ct of the p__ndemic was felt g__obally.'},
+  {type:'fill-blank',typeLabel:'Fill in the Blanks',time:45,passage:'The ___1___ landscape has changed dramatically as more people ___2___ to remote work.',blanks:['professional','transition'],options:[['professional','political','personal','physical'],['transition','transform','transmit','translate']],correct:[0,0]},
+  {type:'write-photo',typeLabel:'Write About the Photo',time:300,photoEmoji:'🌆',photoPropmt:'Describe what you see in this urban landscape image.'},
+  {type:'listen-respond',typeLabel:'Listen & Respond',time:60,q:'Based on the audio, what is the speaker\'s main concern?',options:['Environmental pollution','Economic inequality','Healthcare access','Educational reform'],answer:1},
+  {type:'interactive-reading',typeLabel:'Interactive Reading',time:60,passage:'Biodiversity refers to the variety of life on Earth, including the diversity within species, between species, and of ecosystems. Human activities such as deforestation, pollution, and climate change are causing biodiversity loss at an unprecedented rate. Many scientists consider this crisis to be as serious as climate change itself.',q:'What does the passage suggest about the current rate of biodiversity loss?',options:['It is slower than in previous centuries','It is caused primarily by natural factors','It is occurring at an exceptionally high rate','It is less serious than climate change'],answer:2},
+  {type:'speaking',typeLabel:'Speak About the Photo',time:90,photoEmoji:'📚',photoPrompt:'Describe the scene in detail. What is happening? Who might be involved?'},
+  {type:'fill-blank',typeLabel:'Fill in the Blanks',time:45,passage:'The ___1___ benefits of meditation have been ___2___ in numerous scientific studies.',blanks:['psychological','documented'],options:[['psychological','physiological','physical','practical'],['documented','demonstrated','discovered','determined']],correct:[0,0]},
+  {type:'listen-type',typeLabel:'Listen & Type',time:60,audioText:'The university announced new scholarships for students pursuing degrees in environmental science.'},
+  {type:'interactive-writing',typeLabel:'Interactive Writing',time:180},
+  {type:'read-select',typeLabel:'Read & Select',time:35,q:'Click on all real English words.',options:['sophisticated','blenter','profound','quivox','eloquent','crimple','substantial','frendal'],correct:[0,2,4,6]},
+  {type:'write-sample',typeLabel:'Writing Sample',time:600,prompt:'Do you think it is more important for young people to gain work experience or to continue their education after high school? Discuss both options and give your opinion.'},
+  {type:'speaking-interactive',typeLabel:'Interactive Speaking',time:35},
+];
+let testState={q:0,answers:[],timer:null,qTimer:null,totalTime:2700,qTime:0,camera:false,violations:0};
+function startFullTest(){
+  testState={q:0,answers:[],timer:null,qTimer:null,totalTime:2700,qTime:0,camera:false,violations:0};
+  showModal('Start Full Mock Test','This test simulates the real DET. Camera monitoring will be active.',
+    `<div style="display:flex;flex-direction:column;gap:10px;font-size:.875rem;color:var(--text2)">
+    <div class="flex items-center gap-12"><i class="fas fa-clock text-accent"></i><span>~45 minutes total</span></div>
+    <div class="flex items-center gap-12"><i class="fas fa-camera text-accent"></i><span>Camera must be on during the entire test</span></div>
+    <div class="flex items-center gap-12"><i class="fas fa-shield-alt text-accent"></i><span>Tab switching will be recorded as violations</span></div>
+    <div class="flex items-center gap-12"><i class="fas fa-ban text-red"></i><span>Do NOT leave fullscreen during the test</span></div>
+    <div style="margin-top:8px;padding:12px;background:rgba(124,92,252,0.08);border-radius:8px;font-family:var(--mono);font-size:.8rem">Proctoring AI is monitoring this session</div>
+    </div>`,
+    [{label:'Start Test — Enable Camera',fn:initTestCamera},{label:'Cancel',style:'ghost'}]);
+}
+function initTestCamera(){
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+    navigator.mediaDevices.getUserMedia({video:true,audio:false}).then(stream=>{
+      const vid=document.getElementById('proctor-video');
+      if(vid){vid.srcObject=stream;testState.camera=true;}
+      launchTest();
+    }).catch(()=>{
+      showModal('Camera Access Failed','Could not access your camera.',
+        `<div style="font-size:.875rem;color:var(--text2)">Camera permission was denied. You can still take the test, but it will be flagged as an unmonitored session. This may affect your score report.</div>`,
+        [{label:'Continue Without Camera',fn:()=>{testState.camera=false;launchTest();}},{label:'Cancel',style:'ghost'}]);
+    });
+  } else {launchTest();}
+}
+function launchTest(){
+  document.getElementById('mock-test-overlay').classList.add('active');
+  document.body.style.overflow='hidden';
+  startTestTimers();
+  renderQuestion(0);
+  addProctorLog('ok','Session started. Monitoring active.');
+  if(testState.camera)addProctorLog('ok','Camera feed: Active');
+  else addProctorLog('warn','Camera: Not available');
+  if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+  setTimeout(()=>showToast('info','Test Started','Good luck! The exam is now in progress.',4000),500);
+}
+function startTestTimers(){
+  clearInterval(testState.timer);
+  testState.timer=setInterval(()=>{
+    testState.totalTime--;
+    const el=document.getElementById('test-total-timer');
+    if(el){
+      const m=Math.floor(testState.totalTime/60),s=testState.totalTime%60;
+      el.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+      if(testState.totalTime<=300)el.classList.add('urgent');
+    }
+    if(testState.totalTime<=0){clearInterval(testState.timer);autoSubmitTest();}
+  },1000);
+}
+function startQTimer(sec){
+  clearInterval(testState.qTimer);
+  testState.qTime=sec;
+  const circumference=201;
+  const ringFill=document.getElementById('q-ring-fill');
+  const qVal=document.getElementById('q-timer-val');
+  testState.qTimer=setInterval(()=>{
+    testState.qTime--;
+    if(qVal)qVal.textContent=testState.qTime;
+    if(ringFill){
+      const offset=circumference-(testState.qTime/sec)*circumference;
+      ringFill.style.strokeDashoffset=offset;
+      if(testState.qTime<=10)ringFill.setAttribute('stroke','var(--red)');
+      else if(testState.qTime<=sec*0.4)ringFill.setAttribute('stroke','var(--yellow)');
+      else ringFill.setAttribute('stroke','var(--accent)');
+    }
+    if(testState.qTime<=0){clearInterval(testState.qTimer);autoAdvanceQuestion();}
+  },1000);
+}
+function autoAdvanceQuestion(){
+  testState.answers.push({q:testState.q,answer:null,auto:true});
+  nextQuestion();
+}
+function renderQuestion(idx){
+  const q=QUESTIONS[idx];if(!q)return;
+  const el=document.getElementById('test-content');if(!el)return;
+  const total=QUESTIONS.length;
+  document.getElementById('test-q-counter').textContent=`Question ${idx+1} of ${total}`;
+  document.getElementById('test-progress-fill').style.width=((idx/total)*100)+'%';
+  startQTimer(q.time);
+  let html=`<div class="test-type-badge"><i class="fas fa-tag"></i> ${q.typeLabel}</div>`;
+  if(q.type==='read-select'){
+    html+=`<div class="test-question-text">${q.q}</div><div class="options-grid" id="test-options">`;
+    q.options.forEach((o,i)=>html+=`<button class="option-btn" onclick="selectTestOption(this,${i},${JSON.stringify(q.correct)})"><div class="option-label">${String.fromCharCode(65+i)}</div>${o}</button>`);
+    html+=`</div>`;
+  } else if(q.type==='fill-blank'){
+    let p=q.passage;
+    q.blanks.forEach((b,i)=>{
+      const opts=q.options[i].map(o=>`<option>${o}</option>`).join('');
+      p=p.replace(`___${i+1}___`,`<select class="blank-input" style="width:auto;display:inline-block;padding:4px 8px;height:32px" id="test-blank-${i}">${opts}</select>`);
+    });
+    html+=`<div class="test-passage">${p}</div>`;
+  } else if(q.type==='interactive-reading'){
+    html+=`<div class="test-passage">${q.passage}</div><div class="test-question-text">${q.q}</div><div class="options-grid" id="test-options">`;
+    q.options.forEach((o,i)=>html+=`<button class="option-btn" onclick="selectSingleOption(this,${i},${q.answer})"><div class="option-label">${String.fromCharCode(65+i)}</div>${o}</button>`);
+    html+=`</div>`;
+  } else if(q.type==='listen-type'){
+    html+=`<div class="test-question-text">Listen to the audio and type exactly what you hear.</div>
+    <div class="audio-player" style="margin-bottom:20px">
+      <div class="audio-waveform" id="test-waveform"></div>
+      <div class="audio-progress"><div class="audio-progress-fill" id="test-audio-prog" style="width:0%"></div></div>
+      <div class="audio-controls">
+        <button class="audio-play-btn" onclick="playTestAudio('${q.audioText}',${q.time})"><i class="fas fa-play"></i></button>
+        <div class="audio-time" id="test-audio-time">0:00</div>
+        <div style="font-size:.8rem;color:var(--text2);font-family:var(--mono)">Plays: <span id="test-plays">2</span></div>
+      </div>
+    </div>
+    <input type="text" id="test-lt-input" placeholder="Type what you hear..." style="font-size:.95rem">`;
+    setTimeout(()=>buildWaveform('test-waveform'),100);
+  } else if(q.type==='speak-photo'||q.type==='write-photo'){
+    html+=`<div class="test-question-text">${q.photoPrompt||q.photoPropmt||'Describe this image.'}</div>
+    <div class="photo-placeholder" style="margin-bottom:16px"><div style="font-size:5rem">${q.photoEmoji||'🖼️'}</div><div style="font-size:.85rem">Photo prompt</div></div>
+    ${q.type==='speak-photo'?`<button class="btn-test primary" onclick="toggleTestRecording(this)"><i class="fas fa-microphone"></i> Start Recording</button>`
+    :`<textarea class="write-area" id="test-write-input" placeholder="Write your description here..." style="height:160px"></textarea>`}`;
+  } else if(q.type==='read-complete'){
+    html+=`<div class="test-question-text">Complete the missing letters.</div><div class="test-passage" id="rc-test-passage" style="font-size:.95rem;line-height:2">${q.passage}</div>`;
+    setTimeout(()=>{
+      const el2=document.getElementById('rc-test-passage');if(!el2)return;
+      let h=q.passage;
+      if(q.answers){let ai=0;h=h.replace(/__/g,()=>`<input class="blank-input" style="width:32px;display:inline-block" data-a="${q.answers[ai++]||''}">`);}
+      el2.innerHTML=h;
+    },100);
+  } else if(q.type==='listen-respond'){
+    html+=`<div class="audio-player" style="margin-bottom:20px">
+      <div class="audio-waveform" id="test-lr-waveform"></div>
+      <div class="audio-controls">
+        <button class="audio-play-btn" onclick="playFakeAudio('test-lr-prog',20)"><i class="fas fa-play" id="test-lr-icon"></i></button>
+        <div class="audio-time">0:00 / 0:20</div>
+      </div>
+      <div class="audio-progress"><div class="audio-progress-fill" id="test-lr-prog" style="width:0%"></div></div>
+    </div>
+    <div class="test-question-text">${q.q}</div><div class="options-grid" id="test-options">`;
+    q.options.forEach((o,i)=>html+=`<button class="option-btn" onclick="selectSingleOption(this,${i},${q.answer})"><div class="option-label">${String.fromCharCode(65+i)}</div>${o}</button>`);
+    html+=`</div>`;
+    setTimeout(()=>buildWaveform('test-lr-waveform'),100);
+  } else if(q.type==='write-sample'||q.type==='interactive-writing'){
+    html+=`<div class="test-passage" style="margin-bottom:16px;font-weight:600">${q.prompt||'Respond to the writing prompt.'}</div>
+    <textarea class="write-area" id="test-write-input" placeholder="Write your response here..." style="height:200px"></textarea>
+    <div style="font-size:.75rem;font-family:var(--mono);color:var(--text3);margin-top:6px">Word count: <span id="test-wc">0</span></div>`;
+  } else if(q.type==='speaking-interactive'){
+    html+=`<div style="font-size:.9rem;color:var(--text2);margin-bottom:16px">This is an interactive speaking turn. You have 35 seconds to respond.</div>
+    <div class="speak-chat" id="test-speak-chat" style="min-height:200px;max-height:300px"></div>
+    <div class="speak-controls mt-16">
+      <button class="mic-btn" onclick="this.classList.toggle('recording');showToast('info',this.classList.contains('recording')?'Recording...':'Stopped','',2000)"><i class="fas fa-microphone"></i></button>
+      <input class="speak-input" id="test-speak-input" placeholder="Or type your response...">
+    </div>`;
+    setTimeout(()=>{
+      const chat=document.getElementById('test-speak-chat');
+      if(chat){const msg=document.createElement('div');msg.className='speak-msg ai';msg.textContent=isConversation[Math.min(testState.q,isConversation.length-1)].text;chat.appendChild(msg);}
+    },100);
+  }
+  html+=`<div class="test-actions">
+    <button class="btn-test ghost" onclick="skipTestQuestion()" ${idx===0?'disabled':''}>Skip</button>
+    <button class="btn-test primary" onclick="nextQuestion()">Next <i class="fas fa-arrow-right"></i></button>
+  </div>`;
+  el.innerHTML=html;
+  // Add wc listener for write inputs
+  setTimeout(()=>{
+    const wInput=document.getElementById('test-write-input');
+    if(wInput)wInput.addEventListener('input',()=>{const wc=wInput.value.split(' ').filter(w=>w).length;const wcEl=document.getElementById('test-wc');if(wcEl)wcEl.textContent=wc;});
+  },200);
+}
+function selectTestOption(btn,idx,correct){
+  document.querySelectorAll('#test-options .option-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  testState.answers[testState.q]={answer:idx,correct:correct.includes(idx)};
+}
+function selectSingleOption(btn,idx,correct){
+  document.querySelectorAll('#test-options .option-btn').forEach(b=>b.classList.remove('selected','correct','wrong'));
+  if(idx===correct){btn.classList.add('correct');testState.answers[testState.q]={correct:true};}
+  else{btn.classList.add('wrong');document.querySelectorAll('#test-options .option-btn')[correct].classList.add('correct');testState.answers[testState.q]={correct:false};}
+}
+let testAudioPlaying=false,testPlays=2;
+function playTestAudio(text,dur){
+  if(testAudioPlaying||testPlays<=0)return;
+  testAudioPlaying=true;testPlays--;
+  const plEl=document.getElementById('test-plays');if(plEl)plEl.textContent=testPlays;
+  const prog=document.getElementById('test-audio-prog'),time=document.getElementById('test-audio-time');
+  let elapsed=0;const interval=100;const total=dur*1000;
+  const t=setInterval(()=>{
+    elapsed+=interval;
+    if(prog)prog.style.width=(elapsed/total*100)+'%';
+    const secs=Math.floor(elapsed/1000);
+    if(time)time.textContent=`0:${secs.toString().padStart(2,'0')}`;
+    if(elapsed>=total){clearInterval(t);testAudioPlaying=false;}
+  },interval);
+  showToast('info','Audio Playing',`"${text}"`,dur*1000);
+}
+function playFakeAudio(progId,durSec){
+  const prog=document.getElementById(progId);if(!prog)return;
+  let pct=0;const t=setInterval(()=>{pct+=1;prog.style.width=pct+'%';if(pct>=100)clearInterval(t);},durSec*10);
+  showToast('info','Audio Playing','Listen carefully for the answer.',durSec*1000);
+}
+let testRecording=false;
+function toggleTestRecording(btn){
+  testRecording=!testRecording;
+  btn.innerHTML=testRecording?'<i class="fas fa-stop" style="color:var(--red)"></i> Stop Recording':'<i class="fas fa-microphone"></i> Start Recording';
+  if(testRecording)showToast('info','Recording','Speak clearly into your microphone.',3000);
+  else{showToast('ok','Saved','Voice response captured.',2000);testState.answers[testState.q]={answered:true};}
+}
+function nextQuestion(){
+  clearInterval(testState.qTimer);
+  testState.q++;
+  if(testState.q>=QUESTIONS.length){endTest();return;}
+  renderQuestion(testState.q);
+}
+function skipTestQuestion(){
+  if(testState.q===0)return;
+  testState.answers.push({q:testState.q,answer:null,skipped:true});
+  nextQuestion();
+}
+function autoSubmitTest(){endTest();}
+function confirmExitTest(){
+  showModal('Exit Test?','Your progress will not be saved if you exit now.',
+    '<div style="color:var(--text2);font-size:.875rem">Are you sure you want to leave the test? This session will be marked as incomplete.</div>',
+    [{label:'Exit Test',style:'primary',fn:exitTest},{label:'Continue Test',style:'ghost'}]);
+}
+function exitTest(){
+  clearInterval(testState.timer);clearInterval(testState.qTimer);
+  document.getElementById('mock-test-overlay').classList.remove('active');
+  document.body.style.overflow='';
+  if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+  showToast('warn','Test Exited','Your progress was not saved.',3000);
+}
+function endTest(){
+  clearInterval(testState.timer);clearInterval(testState.qTimer);
+  // Calculate score
+  const correct=testState.answers.filter(a=>a&&a.correct).length;
+  const total=QUESTIONS.length;
+  const pct=correct/total;
+  const band=Math.round(70+pct*70+(Math.random()*10-5));
+  const clampedBand=Math.min(160,Math.max(60,band));
+  STATE.scores.push(clampedBand);STATE.testsTaken++;STATE.xp+=100;
+  saveState();updateDashboard();
+  showTestResults(clampedBand,correct,total);
+}
+function showTestResults(band,correct,total){
+  const el=document.getElementById('test-content');if(!el)return;
+  document.getElementById('proctor-panel')?.classList.add('hidden');
+  const skills={literacy:Math.min(160,band+Math.floor(Math.random()*20-10)),comprehension:Math.min(160,band+Math.floor(Math.random()*16-8)),conversation:Math.min(160,band+Math.floor(Math.random()*18-9)),production:Math.min(160,band+Math.floor(Math.random()*14-7))};
+  el.innerHTML=`<div class="results-wrap">
+    <div class="score-ring">
+      <svg width="200" height="200" viewBox="0 0 200 200">
+        <circle class="score-ring-track" cx="100" cy="100" r="85"/>
+        <circle class="score-ring-fill" id="score-ring" cx="100" cy="100" r="85" stroke="url(#grad)" stroke-dasharray="534" stroke-dashoffset="534"/>
+        <defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#7c5cfc"/><stop offset="100%" stop-color="#3ecfff"/></linearGradient></defs>
+      </svg>
+      <div class="score-num"><div class="score-val">${band}</div><div class="score-label">DET BAND</div></div>
+    </div>
+    <div class="score-band"><i class="fas fa-certificate"></i> ${getBandLabel(band)}</div>
+    <div style="color:var(--text2);font-size:.9rem;margin-bottom:24px">${correct}/${total} questions answered correctly</div>
+    <div class="skills-grid">
+      <div class="skill-item"><div class="skill-name">LITERACY</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:0%;background:var(--accent)" id="bar-lit"></div></div><div class="skill-val" style="color:var(--accent)">${skills.literacy}</div></div>
+      <div class="skill-item"><div class="skill-name">COMPREHENSION</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:0%;background:var(--accent2)" id="bar-comp"></div></div><div class="skill-val" style="color:var(--accent2)">${skills.comprehension}</div></div>
+      <div class="skill-item"><div class="skill-name">CONVERSATION</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:0%;background:var(--green)" id="bar-conv"></div></div><div class="skill-val" style="color:var(--green)">${skills.conversation}</div></div>
+      <div class="skill-item"><div class="skill-name">PRODUCTION</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:0%;background:var(--yellow)" id="bar-prod"></div></div><div class="skill-val" style="color:var(--yellow)">${skills.production}</div></div>
+    </div>
+    <div class="flex gap-12 flex-wrap" style="justify-content:center">
+      <button class="btn-test primary" onclick="exitTest();showPage('analytics')"><i class="fas fa-chart-bar"></i> View Analytics</button>
+      <button class="btn-test ghost" onclick="exitTest()"><i class="fas fa-home"></i> Home</button>
+      <button class="btn-test ghost" onclick="exitTest();startFullTest()"><i class="fas fa-redo"></i> Retake</button>
+    </div>
+  </div>`;
+  // Animate ring
+  setTimeout(()=>{
+    const ring=document.getElementById('score-ring');
+    if(ring){const offset=534-(band/160)*534;ring.style.strokeDashoffset=offset;}
+    setTimeout(()=>{
+      ['lit','comp','conv','prod'].forEach((k,i)=>{
+        const vals=[skills.literacy,skills.comprehension,skills.conversation,skills.production];
+        const bar=document.getElementById(`bar-${k}`);
+        if(bar)bar.style.width=(vals[i]/160*100)+'%';
+      });
+    },200);
+  },100);
+  showToast('ok','Test Complete',`Your DET band estimate: ${band}. +100 XP!`,6000);
+  document.getElementById('test-q-counter').textContent='Results';
+  document.getElementById('test-total-timer').textContent='COMPLETE';
+}
+function getBandLabel(b){
+  if(b>=130)return'Proficient (C1–C2)';
+  if(b>=115)return'Advanced (C1)';
+  if(b>=100)return'Upper-Intermediate (B2–C1)';
+  if(b>=85)return'Intermediate (B2)';
+  if(b>=60)return'Pre-Intermediate (B1)';
+  return'Elementary (A2–B1)';
+}
+
+// ============================================================
+// PROCTORING
+// ============================================================
+function addProctorLog(type,msg){
+  const log=document.getElementById('proctor-log');if(!log)return;
+  const item=document.createElement('div');
+  const now=new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  item.className=`log-item ${type}`;
+  item.textContent=`[${now}] ${msg}`;
+  log.insertBefore(item,log.firstChild);
+  if(log.children.length>15)log.removeChild(log.lastChild);
+}
+const proctorWarnings=[
+  {type:'warn',msg:'Please keep your face centered in the frame.'},
+  {type:'warn',msg:'Lighting condition change detected.'},
+  {type:'alert',msg:'Suspicious movement detected. Please remain still.'},
+  {type:'alert',msg:'Face briefly left detection zone.'},
+  {type:'warn',msg:'Audio activity detected in environment.'},
+  {type:'alert',msg:'Potential second face detected. Warning issued.'},
+  {type:'warn',msg:'Eye movement pattern flagged for review.'},
+  {type:'warn',msg:'Please ensure no other people are in the room.'},
+];
+function triggerRandomProctorWarning(){
+  if(!document.getElementById('mock-test-overlay').classList.contains('active'))return;
+  const w=proctorWarnings[Math.floor(Math.random()*proctorWarnings.length)];
+  addProctorLog(w.type,w.msg);
+  if(w.type==='alert'){
+    testState.violations++;
+    showToast(w.type==='alert'?'alert':'warn','Proctoring Alert',w.msg,4000);
+    const dot=document.getElementById('cam-status-dot');
+    if(dot){dot.className='cam-dot warn';setTimeout(()=>{dot.className='cam-dot';},3000);}
+  }
+  setTimeout(triggerRandomProctorWarning,18000+Math.random()*25000);
+}
+
+// ============================================================
+// VISIBILITY API (tab switch detection)
+// ============================================================
+let warnCD=null;
+function initVisibilityAPI(){
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&document.getElementById('mock-test-overlay').classList.contains('active')){
+      testState.violations++;
+      showTabWarning();
+    }
+  });
+}
+function showTabWarning(){
+  const overlay=document.getElementById('warning-overlay');
+  const msg=document.getElementById('warning-msg');
+  const cd=document.getElementById('warning-countdown');
+  const msgs=['You left the test window. This violation has been recorded.',
+    'Tab switching is not permitted during the exam. Strike '+testState.violations+' of 3.',
+    'FINAL WARNING: Another violation may invalidate your results.'];
+  if(msg)msg.textContent=msgs[Math.min(testState.violations-1,2)];
+  overlay.classList.add('active');
+  let t=5;if(cd)cd.textContent=t;
+  clearInterval(warnCD);
+  warnCD=setInterval(()=>{t--;if(cd)cd.textContent=t;if(t<=0){clearInterval(warnCD);dismissWarning();}},1000);
+  showToast('alert','VIOLATION','You switched tabs during the test.',5000);
+  addProctorLog('alert','Tab/window switch detected. Violation #'+testState.violations);
+}
+function dismissWarning(){
+  document.getElementById('warning-overlay').classList.remove('active');
+  clearInterval(warnCD);
+}
+
+// ============================================================
+// PRICING PAGE
+// ============================================================
+function showPage_pricing(){showPage('pricing');}
+
+// ============================================================
+// MISC
+// ============================================================
+function toggleFaq(el){el.parentElement.classList.toggle('open')}
+</script>
+</body>
+</html>
